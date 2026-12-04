@@ -1,22 +1,158 @@
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Divider from "@mui/material/Divider";
-import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
+import { Link } from "react-router-dom";
 
-export default function CartSummary({ total }) {
+import {
+  money,
+  totalOf,
+  useText,
+} from "../hooks/catalogApi.js";
+
+export default function CartSummary({
+  data,
+  rows,
+  busy = false,
+}) {
+  const t = useText();
+
+  // حساب مجموع المنتجات حسب الكمية
+  const subtotal = rows.reduce(
+    (sum, item) => sum + item.price * item.count,
+    0
+  );
+
+  // استخدام نفس حساب الإجمالي الموجود بصفحة Checkout
+  const total = totalOf(data, rows);
+
+  // استخدام الضريبة فقط عند توفرها من السيرفر
+  const tax = data?.tax ?? null;
+
+  // منع الانتقال للدفع عند وجود مبلغ غير صالح
+  const canCheckout =
+    !busy &&
+    rows.length > 0 &&
+    Number.isFinite(total) &&
+    total >= 0;
+
   return (
-    <Paper sx={{ p: 3 }}>
-      <Typography variant="h4" sx={{ p: 2 }}>
-        Order Summary
-      </Typography>
+    <aside className="maison-cart-summary">
 
-      <Divider />
-      <Box></Box>
+      <div className="summary-title">
+        <h2>{t("Order summary", "ملخص الطلب")}</h2>
+        <small>USD</small>
+      </div>
 
-      <Button variant="contained" fullWidth>
-        checkout
-      </Button>
-    </Paper>
+      <div className="summary-details">
+
+        <div className="summary-row">
+          <span>
+            {t("Subtotal", "المجموع الفرعي")}
+          </span>
+
+          <strong>{money(subtotal)}</strong>
+        </div>
+
+        <div className="summary-row">
+          <span>
+            {t("Shipping", "الشحن")}
+          </span>
+
+          <span>
+            {t("At checkout", "عند إتمام الطلب")}
+          </span>
+        </div>
+
+        <div className="summary-row">
+          <span>
+            {t("Estimated sales tax", "الضريبة التقديرية")}
+          </span>
+
+          <strong>
+            {tax != null
+              ? money(Number(tax))
+              : t("Not provided", "غير محددة")}
+          </strong>
+        </div>
+      </div>
+
+      {/* الكوبونات تحتاج API مخصصاً */}
+      <div className="cart-promo">
+        <label htmlFor="promo-code">
+          {t(
+            "GIFT CARD OR PROMO CODE",
+            "بطاقة هدية أو رمز خصم"
+          )}
+        </label>
+
+        <div className="promo-fields">
+          <input
+            id="promo-code"
+            type="text"
+            disabled
+            placeholder={t(
+              "ENTER PROMO CODE",
+              "أدخلي رمز الخصم"
+            )}
+          />
+
+          <button type="button" disabled>
+            {t("Apply", "تطبيق")}
+          </button>
+        </div>
+
+        <small>
+          {t(
+            "Promo codes are currently unavailable.",
+            "رموز الخصم غير متوفرة حاليًا."
+          )}
+        </small>
+      </div>
+
+      {/* الإجمالي النهائي للسلة */}
+      <div className="summary-total" aria-live="polite">
+        <div>
+          <h3>{t("Total", "الإجمالي")}</h3>
+
+          <small>
+            {t(
+              "Current cart total",
+              "إجمالي السلة الحالي"
+            )}
+          </small>
+        </div>
+
+        <strong>{money(total)}</strong>
+      </div>
+
+      {/* الانتقال إلى الدفع */}
+      {canCheckout ? (
+        <Link
+          to="/checkout"
+          className="cart-checkout-btn"
+        >
+          {t("Proceed to Checkout", "متابعة إتمام الطلب")}
+
+          <span aria-hidden="true">→</span>
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className="cart-checkout-btn"
+          disabled
+        >
+          {t("Proceed to Checkout", "متابعة إتمام الطلب")}
+        </button>
+      )}
+
+      <p className="cart-secure-text">
+        {t(
+          "Review your order before payment",
+          "راجعي طلبك قبل الدفع"
+        )}
+      </p>
+
+      {/* وسيلة الدفع الموثقة */}
+      <div className="cart-payment-methods">
+        <span>VISA</span>
+      </div>
+    </aside>
   );
 }

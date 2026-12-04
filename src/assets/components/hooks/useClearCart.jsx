@@ -1,15 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import authAxiosInstance from "../api/authAxiosInstance";
+import auth from "../../../api/authAxiosInstance.js";
+import useCartMutation from "./useCartMutation.js";
 
 export default function useClearCart() {
-  const queryClient = useQueryClient();
-
-  const clearCart = async () => {
-    await authAxiosInstance.delete("Carts/clear");
-  };
-
-  return useMutation({
-    mutationFn: clearCart,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
-  });
+  return useCartMutation(() => auth.delete("Carts/clear"));
 }

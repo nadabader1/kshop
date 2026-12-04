@@ -1,26 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import authAxiosInstance from "../../../api/authAxiosInstance.js";
+import auth from "../../../api/authAxiosInstance.js";
+import useCartMutation from "./useCartMutation.js";
 
 export default function useUpdateCartItem() {
-  const queryClient = useQueryClient();
-
-  const updateCartItem = async ({ productId, count }) => {
-    const response = await authAxiosInstance.put(
-      `Carts/${encodeURIComponent(productId)}`,
-      {
-        Count: count,
-      }
-    );
-
-    return response.data;
-  };
-
-  return useMutation({
-    mutationFn: updateCartItem,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["cart"],
-      });
-    },
-  });
+  return useCartMutation(({ productId, count }) => auth.patch("Carts/" + encodeURIComponent(productId), { count }));
 }

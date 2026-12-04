@@ -1,75 +1,105 @@
+import { Link } from "react-router-dom";
 
-import { Box, Button, Typography, IconButton } from "@mui/material";
-import useUpdateCartItem from "../../components/hooks/useUpdateCartItem.jsx";
-import useRemoveItemCart from "../../components/hooks/useRemoveItemCart.jsx";
+import {
+  money,
+  picture,
+  useText,
+} from "../../components/hooks/catalogApi.js";
 
-export default function CartItem({ item }) {
-  const { mutate: updateItem, isPending: updating } = useUpdateCartItem();
-  const { mutate: removeItem, isPending: removing } = useRemoveItemCart();
+export default function CartItem({
+  row,
+  busy,
+  onUpdate,
+  onRemove,
+}) {
+  const t = useText();
 
-  const product = item.product ?? item.Product ?? item;
-  const productId = item.productId ?? item.ProductId ?? product.id;
-  const quantity = item.count ?? item.Count ?? item.quantity ?? 1;
+  // حساب السعر الإجمالي للمنتج
+  const itemTotal = row.price * row.count;
 
-  const updateQuantity = (newQuantity) => {
-    if (newQuantity < 1) return;
-
-    updateItem({
-      productId,
-      count: newQuantity,
-    });
-  };
+  const productLink =
+    `/products/${encodeURIComponent(row.id)}`;
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 2,
-        p: 2,
-        mb: 2,
-        border: "1px solid #ddd",
-        borderRadius: 2,
-      }}
-    >
-      <Box sx={{ flex: 1 }}>
-        <Typography variant="h6">
-          {product.name ?? product.Name ?? "Product"}
-        </Typography>
+    <article className="maison-cart-item">
 
-        <Typography color="text.secondary">
-          ${product.price ?? product.Price ?? 0}
-        </Typography>
-
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2, mt: 2 }}>
-          <Button
-            variant="outlined"
-            disabled={updating || quantity <= 1}
-            onClick={() => updateQuantity(quantity - 1)}
-          >
-            -
-          </Button>
-
-          <Typography>{quantity}</Typography>
-
-          <Button
-            variant="outlined"
-            disabled={updating}
-            onClick={() => updateQuantity(quantity + 1)}
-          >
-            +
-          </Button>
-        </Box>
-      </Box>
-
-      <IconButton
-        color="error"
-        disabled={removing}
-        onClick={() => removeItem(item.id ?? item.Id ?? productId)}
+      {/* صورة المنتج */}
+      <Link
+        to={productLink}
+        className="cart-item-image"
       >
-        <span style={{ fontSize: "22px" }}>🗑️</span>
-      </IconButton>
-    </Box>
+        {row.image ? (
+          <img
+            src={picture(row.image)}
+            alt={row.name}
+            loading="lazy"
+          />
+        ) : (
+          <span>MAISON</span>
+        )}
+      </Link>
+
+      {/* معلومات المنتج */}
+      <div className="cart-item-info">
+        <Link to={productLink}>
+          <h3>{row.name}</h3>
+        </Link>
+
+        {row.size && (
+          <p>
+            {t("Size", "المقاس")} {row.size}
+          </p>
+        )}
+
+        {row.color && (
+          <p>
+            {t("Color", "اللون")} {row.color}
+          </p>
+        )}
+
+        <p>
+          {money(row.price)} / {t("unit", "القطعة")}
+        </p>
+      </div>
+
+      {/* التحكم بالكمية */}
+      <div className="cart-quantity">
+
+        <button
+          type="button"
+          disabled={busy || row.count <= 1}
+          onClick={() => onUpdate(row, row.count - 1)}
+          aria-label={`${t("Decrease quantity", "تقليل الكمية")} ${row.name}`}
+        >
+          −
+        </button>
+
+        <span aria-live="polite">
+          {row.count}
+        </span>
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onUpdate(row, row.count + 1)}
+          aria-label={`${t("Increase quantity", "زيادة الكمية")} ${row.name}`}
+        >
+          +
+        </button>
+      </div>
+
+      {/* السعر والحذف */}
+      <div className="cart-item-total">
+        <strong>{money(itemTotal)}</strong>
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onRemove(row)}
+        >
+          {t("Remove", "حذف")}
+        </button>
+      </div>
+    </article>
   );
 }

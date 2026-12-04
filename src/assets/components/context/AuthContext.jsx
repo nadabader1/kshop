@@ -1,6 +1,6 @@
-import { createContext, useState } from "react";
+import { useState } from "react";
 
-export const AuthContext = createContext(null);
+import { AuthContext } from "./AuthState.js";
 
 export function AuthProvider({ children }) {
   const [token, setTokenState] = useState(() =>

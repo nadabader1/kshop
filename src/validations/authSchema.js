@@ -1,70 +1,27 @@
-import * as yup from 'yup';
+import * as yup from "yup";
 
-export const registerSchema = yup.object({
-  fullName: yup
-    .string()
-    .required('Full Name is required')
-    .min(3, 'Full Name must be at least 3 characters'),
-
-  userName: yup
-    .string()
-    .required('User Name is required')
-    .min(3, 'User Name must be at least 3 characters'),
-
-  email: yup
-    .string()
-    .required('Email is required')
-    .email('Invalid email format'),
-
-  phoneNumber: yup
-    .string()
-    .required('Phone Number is required')
-    .matches(/^05\d{8}$/, 'Phone Number must start with 05 and be 10 digits'),
-
-  password: yup
-    .string()
-    .required('Password is required')
-    .min(6, 'Password must be at least 6 characters')
-    .matches(/[A-Z]/, 'Password must contain an uppercase letter')
-    .matches(/[a-z]/, 'Password must contain a lowercase letter')
-    .matches(/[0-9]/, 'Password must contain a number'),
-});
-
-export const loginSchema = yup.object({
-  email: yup
-    .string()
-    .required('Email is required')
-    .email('Invalid email format'),
-
-  password: yup
-    .string()
-    .required('Password is required')
-    .min(6, 'Password must be at least 6 characters')
-    .matches(/[A-Z]/, 'Password must contain an uppercase letter')
-    .matches(/[a-z]/, 'Password must contain a lowercase letter')
-    .matches(/[0-9]/, 'Password must contain a number'),
-});
-
-export const sendCodeSchema = yup.object({
-  email: yup
-    .string()
-    .required('Email is required')
-    .email('Invalid email format'),
-});
-
-export const resetPasswordSchema = yup.object({
-  email: yup
-    .string()
-    .required('Email is required')
-    .email('Invalid email format'),
-
-  code: yup.string().required('Code is required'),
-
-  newPassword: yup
-    .string()
-    .required('New Password is required')
-    .min(6, 'Password must be at least 6 characters')
-    .matches(/[A-Z]/, 'Password must contain an uppercase letter')
-    .matches(/[a-z]/, 'Password must contain a lowercase letter')
-    .matches(/[0-9]/, 'Password must contain a number'),
-});
+export function getAuthSchema(kind, t) {
+  const required = yup.string().required(t("Required field"));
+  const fields = { email: required.email(t("Enter a valid email address")) };
+  if (kind === "login") fields.password = required;
+  if (kind === "register" || kind === "reset") {
+    fields.password = required
+      .min(6, t("Use at least six characters"))
+      .matches(/[A-Z]/, t("Add an uppercase letter"))
+      .matches(/[a-z]/, t("Add a lowercase letter"))
+      .matches(/[0-9]/, t("Add a number"));
+    fields.confirm = required.oneOf(
+      [yup.ref("password")],
+      t("Passwords must match."),
+    );
+  }
+  if (kind === "register")
+    Object.assign(fields, {
+      first: required,
+      last: required,
+      userName: required,
+      phoneNumber: required,
+    });
+  if (kind === "reset") fields.code = required;
+  return yup.object(fields);
+}

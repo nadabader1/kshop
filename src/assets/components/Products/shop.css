@@ -1,0 +1,161 @@
+/* تنسيقات خاصة بالمتجر كي لا تتغير بطاقات الرئيسية. */
+.shop-title {
+  border-bottom: 1px solid var(--line);
+  padding-block: 34px;
+}
+.shop-title .eyebrow {
+  color: var(--active);
+  margin-top: 21px;
+}
+.shop-title h1 {
+  margin: 0;
+}
+.shop-page .shop-layout {
+  padding-block: 36px 74px;
+  grid-template-columns: minmax(225px, 23%) minmax(0, 1fr);
+}
+.shop-filters {
+  background: var(--wash);
+  border-radius: 14px;
+  padding: 20px;
+}
+.shop-filters summary {
+  margin-bottom: 13px;
+  font-weight: 600;
+}
+.shop-filters .heading button,
+.shop-page .MuiRating-root {
+  color: var(--active);
+}
+.shop-filters .check {
+  margin-block: 10px;
+}
+.shop-filters input {
+  accent-color: var(--active);
+}
+.shop-filters input[type="range"] {
+  padding: 0;
+  margin-bottom: 12px;
+}
+.shop-filters .twocol {
+  gap: 10px;
+  font-size: 0.85rem;
+}
+.shop-page .filter-chips {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.shop-tools,
+.shop-options,
+.shop-tools label,
+.shop-rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shop-tools {
+  margin: 16px 0 24px;
+  padding-block: 16px;
+  border-block: 1px solid var(--line);
+  gap: 14px;
+}
+.shop-tools > span {
+  margin-inline-end: auto;
+}
+.shop-tools label:not(.MuiFormLabel-root) {
+  display: flex;
+}
+.shop-tools select {
+  width: auto;
+  margin: 0;
+  background: var(--wash);
+}
+.shop-options button,
+.shop-rate {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.shop-rate {
+  margin-block: 5px;
+  border-color: transparent;
+}
+.shop-page button[aria-pressed="true"]:not(.heart) {
+  background: var(--tint);
+  border-color: var(--active);
+  color: var(--active);
+}
+.shop-page .product-card {
+  padding: 0;
+}
+.shop-page .card-photo {
+  border-radius: 0;
+}
+.shop-page .card-info {
+  padding: 15px;
+}
+.shop-page .shop-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.shop-page .shop-list {
+  grid-template-columns: 1fr;
+}
+.shop-list .product-card > a {
+  display: grid;
+  grid-template-columns: minmax(100px, 28%) 1fr;
+  align-items: center;
+}
+.shop-list .card-info {
+  padding-inline-end: 54px;
+  overflow-wrap: anywhere;
+}
+.shop-page .MuiPagination-ul {
+  justify-content: center;
+  margin-top: 38px;
+}
+@media (max-width: 860px) {
+  .shop-page .shop-layout {
+    grid-template-columns: 1fr;
+  }
+  .shop-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .shop-filters .heading {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 520px) {
+  .shop-filters {
+    display: block;
+  }
+  .shop-tools > span {
+    width: 100%;
+  }
+  .shop-page .card-info {
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+  .shop-list .card-info {
+    padding-top: 52px;
+  }
+  .shop-page .product-card .heart {
+    top: 6px;
+    inset-inline-end: 6px;
+  }
+}
+.shop-page .shop-toggle {
+  display: none;
+}
+@media (max-width: 860px) {
+  .shop-page .shop-toggle {
+    display: flex;
+    gap: 8px;
+  }
+  .shop-page .shop-filters:not(.expanded) {
+    display: none;
+  }
+}

@@ -1,0 +1,186 @@
+import { useEffect } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import api from "../../../api/axiosInstance.js";
+import { useLanguageStore } from "../../../store/languageStore.js";
+import { readPages, unwrap } from "./catalogApi.js";
+
+export function optionsFor(product, key) {
+  const raw = product[key + "s"] ?? product[key];
+  return (Array.isArray(raw) ? raw : [raw])
+    .map((value) => (typeof value === "string" ? value : value?.name))
+    .filter(Boolean);
+}
+
+// قائمة المنتجات لا تحتوي دائماً على الوصف والكمية.
+// نقرأ التفاصيل على دفعات ونستخدم نفس ذاكرة React Query الخاصة بصفحة المنتج.
+async function enrich(rows, client, language, signal) {
+  const result = [];
+  for (let start = 0; start < rows.length; start += 5) {
+    signal.throwIfAborted();
+    const batch = await Promise.all(
+      rows.slice(start, start + 5).map(async (item) => {
+        const path = "Products/" + encodeURIComponent(item.id);
+        const detail = await client.fetchQuery({
+          queryKey: ["product", path, language, null],
+          queryFn: async ({ signal }) =>
+            unwrap((await api.get(path, { signal })).data),
+        });
+        return {
+          ...item,
+          description: detail?.description ?? item.description,
+          quantity: detail?.quantity ?? item.quantity,
+        };
+      }),
+    );
+    result.push(...batch);
+  }
+  return result;
+}
+const positive = (value) => Number.isSafeInteger(+value) && +value > 0;
+export default function useShop() {
+  const language = useLanguageStore((s) => s.language);
+  const navigate = useNavigate();
+  const { categoryId } = useParams();
+  const [params, setParams] = useSearchParams();
+  // دعم الروابط السابقة التي تستعمل q و sort.
+  const [oldSort, oldDir] = (params.get("sort") || "").split("-");
+  const sort = params.get("sortBy") ?? oldSort;
+  const sortBy = ["price", "name", "rate"].includes(sort) ? sort : "";
+  const ascending =
+    (params.get("ascending") ?? String(oldDir !== "desc")) !== "false";
+  const page = positive(params.get("page")) ? Number(params.get("page")) : 1;
+  const limit = [2, 9, 18, 36].includes(+params.get("limit"))
+    ? +params.get("limit")
+    : 9;
+  const category = params.get("categoryId") ?? categoryId ?? "";
+  const search = params.get("search") ?? params.get("q") ?? "";
+  const term = search.trim().toLocaleLowerCase(language);
+  const min = params.get("minPrice") || "",
+    max = params.get("maxPrice") || "";
+  const rate = Number(params.get("rate")) || 0;
+  const stock = params.get("stock") === "1";
+  const facets = ["size", "color", "material"].filter((key) => params.get(key));
+  const invalid =
+    [min, max].some((v) => !Number.isFinite(+v) || +v < 0) ||
+    (max !== "" && +min > +max);
+  const filters = new URLSearchParams();
+  if (category) filters.set("categoryId", category);
+  if (min !== "") filters.set("minPrice", min);
+  if (max !== "") filters.set("maxPrice", max);
+  if (sortBy) {
+    filters.set("sortBy", sortBy);
+    filters.set("ascending", String(ascending));
+  }
+  const path = filters.size ? "Products?" + filters : "Products";
+  const local = Boolean(term || stock || rate || facets.length);
+  const selected = facets.map((key) => [key, params.get(key)]);
+  const query = useQuery({
+    queryKey: [
+      "catalog",
+      "shop",
+      language,
+      path,
+      Boolean(term || stock),
+      rate,
+      selected,
+      local ? null : page,
+      local ? null : limit,
+    ],
+    enabled: !invalid,
+    queryFn: async ({ signal, client }) => {
+      // في التصفح العادي السيرفر مسؤول عن الترتيب والصفحات.
+      if (!local) {
+        const data = unwrap(
+          (await api.get(path, { params: { page, limit }, signal })).data,
+        );
+        if (!Array.isArray(data?.data)) throw new Error("Invalid product list");
+        return {
+          rows: data.data,
+          total: Number(data.totalCount ?? data.data.length),
+        };
+      }
+      // نفلتر كامل النتائج قبل الترقيم حتى لا نفقد منتجاً من صفحة لاحقة.
+      let rows = await readPages(path, signal);
+      rows = rows.filter(
+        (p) =>
+          (!rate || Number(p.rate) >= rate) &&
+          selected.every(([key, value]) => optionsFor(p, key).includes(value)),
+      );
+      if (term || stock) rows = await enrich(rows, client, language, signal);
+      return { rows, total: rows.length };
+    },
+    select: (data) => {
+      if (!local) return data;
+      const rows = data.rows.filter(
+        (p) =>
+          (!stock || Number(p.quantity) > 0) &&
+          (!term ||
+            [p.name, p.description].some((v) =>
+              String(v ?? "")
+                .toLocaleLowerCase(language)
+                .includes(term),
+            )),
+      );
+      return { rows, total: rows.length };
+    },
+  });
+  const total = query.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const current = Math.min(page, pages);
+  const offset = (current - 1) * limit;
+  const rows = local
+    ? query.data?.rows.slice(offset, offset + limit)
+    : query.data?.rows;
+  // إذا تغيّر عدد المنتجات نصحّح الصفحة في الرابط أيضاً.
+  useEffect(() => {
+    if (!query.isSuccess || page <= pages) return;
+    const next = new URLSearchParams(params);
+    next.set("page", String(pages));
+    setParams(next, { replace: true });
+  }, [query.isSuccess, page, pages, params, setParams]);
+  function change(values, replace = false) {
+    const next = new URLSearchParams(params);
+    next.delete("focus");
+    next.delete("q");
+    next.delete("sort");
+    const state = {
+      search,
+      sortBy,
+      ascending: sortBy ? String(ascending) : "",
+      categoryId: category,
+      limit,
+      page: 1,
+      ...values,
+    };
+    for (const [key, value] of Object.entries(state)) {
+      if (value === "" || value == null) next.delete(key);
+      else next.set(key, String(value));
+    }
+    if (categoryId) {
+      navigate("/shop?" + next, { replace });
+      return;
+    }
+    setParams(next, { replace });
+  }
+  return {
+    query,
+    params,
+    change,
+    category,
+    search,
+    min,
+    max,
+    rate,
+    stock,
+    sortBy,
+    ascending,
+    limit,
+    current,
+    pages,
+    offset,
+    total,
+    rows: rows ?? [],
+    invalid,
+  };
+}

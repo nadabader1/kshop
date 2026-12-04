@@ -1,43 +1,49 @@
-import { Alert, Box, CircularProgress, Typography } from "@mui/material";
+import { Link } from "react-router-dom";
 import { useCategories } from "../hooks/useCategories.jsx";
+import { useText } from "../hooks/catalogApi.js";
 import CategoryItem from "./CategoryItem.jsx";
 
+// نطابق الاسم باللغتين ونأخذ المعرّف من السيرفر حتى لو تغيّرت الأرقام.
+const groups = [
+  ["clothing", "Clothing", ["clothing", "clothes", "ملابس", "الملابس"]],
+  ["accessories", "Accessories", ["accessories", "إكسسوارات", "اكسسوارات"]],
+  ["shoes", "Shoes", ["shoes", "أحذية", "احذية"]],
+  ["bags", "Bags", ["bags", "حقائب", "شنط"]],
+];
+
 export default function Categories() {
-  const { data: categories = [], isPending, isError } = useCategories();
-
-  if (isPending) {
-    return <CircularProgress aria-label="Loading categories" />;
-  }
-
-  if (isError) {
-    return <Alert severity="error">Failed to load categories.</Alert>;
-  }
-
+  const t = useText();
+  const categories = useCategories();
   return (
-    <Box component="section" sx={{ my: 4 }}>
-      <Typography component="h2" variant="h5" sx={{ mb: 2 }}>
-        Shop by category
-      </Typography>
-
-      {categories.length === 0 && (
-        <Typography>No categories yet.</Typography>
-      )}
-
-      <Box
-        sx={{
-          display: "grid",
-          gap: 2,
-          gridTemplateColumns: {
-            xs: "repeat(2, 1fr)",
-            sm: "repeat(3, 1fr)",
-            md: "repeat(4, 1fr)",
-          },
-        }}
-      >
-        {categories.map((category) => (
-          <CategoryItem key={category.id} category={category} />
-        ))}
-      </Box>
-    </Box>
+    <section id="collections" className="section">
+      <div className="wrap">
+        <small className="eyebrow">{t("Curated taxonomy")}</small>
+        <div className="heading">
+          <h2>{t("Shop by category")}</h2>
+          <Link to="/shop">{t("All categories")}</Link>
+        </div>
+        <div className="grid-four">
+          {groups.map(([image, label, aliases]) => {
+            const match = categories.data?.find((item) =>
+              aliases.includes(item.name?.trim().toLowerCase()),
+            );
+            return (
+              <CategoryItem
+                key={image}
+                image={image}
+                title={t(label)}
+                categoryId={match?.id}
+                loading={categories.isPending}
+              />
+            );
+          })}
+        </div>
+        {categories.isError && (
+          <button className="text-action" onClick={() => categories.refetch()}>
+            {t("Retry")}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }

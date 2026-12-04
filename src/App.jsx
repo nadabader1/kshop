@@ -1,23 +1,54 @@
-import { RouterProvider } from "react-router-dom";
+import { CacheProvider } from "@emotion/react";
+import createCache from "@emotion/cache";
+import { prefixer } from "stylis";
+import rtlPlugin from "@mui/stylis-plugin-rtl";
+import { useLayoutEffect, useMemo } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { ToastContainer } from "react-toastify";
-import { ThemeProvider } from "@mui/material/styles";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { RouterProvider } from "react-router-dom";
+import router from "./router.jsx";
+import { useLanguageStore } from "./store/languageStore.js";
+import { useThemeStore } from "./store/themeStore.js";
 
-import router from "./router";
-import theme from "./theme";
-import "react-toastify/dist/ReactToastify.css";
-
-const queryClient = new QueryClient();
-
+const ltrCache = createCache({ key: "maison" });
+const rtlCache = createCache({
+  key: "maisonrtl",
+  stylisPlugins: [prefixer, rtlPlugin],
+});
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: 1, staleTime: 60000 },
+    mutations: { retry: false },
+  },
+});
 export default function App() {
+  const { language } = useLanguageStore(),
+    { mode } = useThemeStore();
+  const direction = language === "ar" ? "rtl" : "ltr";
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = direction;
+    document.documentElement.dataset.theme = mode;
+  }, [language, direction, mode]);
+  const theme = useMemo(
+    () =>
+      createTheme({
+        direction,
+        palette: {
+          mode,
+          primary: { main: mode === "dark" ? "#bda6fc" : "#5c3da9" },
+        },
+        typography: { fontFamily: "inherit" },
+      }),
+    [direction, mode],
+  );
   return (
-    <ThemeProvider theme={theme}>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-        <ToastContainer />
-        <ReactQueryDevtools initialIsOpen={false} />
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <CacheProvider value={direction === "rtl" ? rtlCache : ltrCache}>
+        <ThemeProvider theme={theme}>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </CacheProvider>
+    </QueryClientProvider>
   );
 }

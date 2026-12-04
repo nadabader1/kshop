@@ -1,0 +1,188 @@
+/* تخصيص صفحات الحساب دون التأثير على المتجر */
+.maison-auth {
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+}
+.maison-auth .auth-story {
+  background: var(--tint);
+  padding: clamp(30px, 5vw, 86px);
+}
+.maison-auth .brand {
+  font-size: clamp(21px, 2.3vw, 33px);
+  font-weight: 500;
+}
+.maison-auth .brand span,
+.maison-auth .archive svg,
+.maison-auth .forgot {
+  color: var(--active);
+}
+.maison-auth .story-content {
+  max-width: 660px;
+}
+.maison-auth h1 {
+  font-size: clamp(38px, 4.3vw, 65px);
+  font-weight: 500;
+  max-width: 18ch;
+}
+.maison-auth .story-content > p {
+  max-width: 47ch;
+  color: var(--muted);
+}
+.maison-auth .archive {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 34px;
+  padding: clamp(16px, 2.4vw, 32px);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.84rem;
+}
+.maison-auth .archive:hover {
+  border-color: var(--active);
+}
+.maison-auth .archive img {
+  width: 23%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.maison-auth .archive p {
+  margin: 8px 0;
+}
+.maison-auth .archive small {
+  margin: 0;
+}
+.maison-auth .story-bottom {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+}
+.maison-auth .story-bottom small {
+  margin-inline-end: auto;
+}
+.maison-auth .auth-form {
+  width: min(78%, 510px);
+  padding-block: 46px;
+}
+.maison-auth .tools {
+  position: absolute;
+  inset-inline-end: 4%;
+  top: 22px;
+}
+.maison-auth h2 {
+  font-size: clamp(28px, 2.45vw, 38px);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.maison-auth .auth-form > p {
+  color: var(--muted);
+  margin: 0 0 28px;
+}
+.maison-auth .auth-form form {
+  gap: 20px;
+  font-size: 0.91rem;
+}
+.maison-auth .auth-field label {
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.maison-auth .auth-input {
+  position: relative;
+}
+.maison-auth .auth-input input {
+  min-height: 48px;
+  padding-inline: 14px;
+}
+.maison-auth #password {
+  padding-inline-end: 48px;
+}
+.maison-auth .eye {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  width: 46px;
+  height: 100%;
+  color: var(--muted);
+}
+.maison-auth input[type="checkbox"] {
+  accent-color: var(--solid);
+  width: 16px;
+  height: 16px;
+}
+.maison-auth .primary {
+  min-height: 48px;
+}
+.maison-auth .auth-field small[role="alert"] {
+  color: light-dark(#a51941, #ffadbd);
+}
+.maison-auth .auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 26px 0 18px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.maison-auth .auth-divider:before,
+.maison-auth .auth-divider:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.maison-auth button:disabled.outline {
+  cursor: default;
+  border-color: var(--line);
+  color: var(--muted);
+  opacity: 1;
+  transform: none;
+  box-shadow: none;
+}
+.maison-auth .auth-note {
+  display: block;
+  text-align: center;
+  margin-top: 9px;
+}
+.maison-auth .auth-form .auth-switch {
+  text-align: center;
+  margin: 29px 0 0;
+}
+@media (max-width: 900px) {
+  .maison-auth .auth-form {
+    width: 86%;
+  }
+  .maison-auth .archive {
+    display: block;
+  }
+  .maison-auth .archive img {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .maison-auth {
+    display: block;
+  }
+  .maison-auth .auth-story {
+    padding: 23px 6%;
+  }
+  .maison-auth .story-content,
+  .maison-auth .story-bottom,
+  .maison-auth .auth-story .heading small {
+    display: none;
+  }
+  .maison-auth .tools {
+    top: 17px;
+  }
+  .maison-auth .auth-form {
+    width: min(88%, 490px);
+    margin: 0 auto;
+    padding-block: 42px;
+  }
+}
