@@ -7,7 +7,12 @@ import {
 import auth from "../../../api/authAxiosInstance.js";
 
 // قيمة الدفع عند الاستلام بعد التأكد من دعم الباك إند
-const cash = import.meta.env.VITE_COD_PAYMENT_METHOD?.trim();
+
+// استخدام قيمة الدفع المحددة في إعدادات المشروع إن وجدت
+// القيمة الافتراضية للدفع عند الاستلام هي Cash
+const cash =
+  import.meta.env.VITE_COD_PAYMENT_METHOD?.trim() ||
+  "Cash";
 
 export const cashEnabled = Boolean(
   cash && cash.toLowerCase() !== "visa"
@@ -66,6 +71,11 @@ export default function useCheckout() {
   const request = useMutation({
     retry: false,
 
+    // إرسال طريقة الدفع إلى السيرفر
+    // بيانات عنوان الزبون تبقى في حالة صفحة الدفع
+    // عند اختيار Visa ننتقل إلى بوابة الدفع
+    // عند اختيار Cash لا يتم فتح صفحة البطاقة
+    // الدفع عند الاستلام لا يعني أن المبلغ مدفوع
     mutationFn: (method) =>
       auth.post("Checkouts", {
         PaymentMethod:

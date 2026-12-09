@@ -1,3 +1,13 @@
+import { useState } from "react";
+
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+} from "@mui/material";
+
 import { Link } from "react-router-dom";
 
 import useCart from "../../components/hooks/useCart.jsx";
@@ -87,40 +97,69 @@ export function Cart() {
   }
 
   // حذف منتج بعد تأكيد المستخدم
+
+  // نخزن العملية المطلوبة مؤقتًا لحين تأكيد المستخدم
+  const [target, setTarget] = useState(null);
+
+  // تحديد نوع العملية، حذف منتج أو تفريغ السلة
+  const all = target?.kind === "all";
+
+  // فتح نافذة تأكيد حذف منتج واحد
   function handleRemove(row) {
     if (busy) return;
 
-    const confirmed = window.confirm(
-      t(
-        `Remove ${row.name} from your cart?`,
-        `هل تريدين حذف ${row.name} من السلة؟`
-      )
-    );
-
-    if (!confirmed) return;
-
-    resetErrors();
-    remove.mutate(row.cartId);
+    // نحتفظ برقم المنتج داخل السلة واسمه
+    setTarget({
+      kind: "one",
+      id: row.cartId,
+      name: row.name,
+    });
   }
 
-  // تفريغ السلة بالكامل
+  // فتح نافذة تأكيد تفريغ السلة بالكامل
   function handleClear() {
     if (busy) return;
 
-    const confirmed = window.confirm(
-      t(
-        "Remove all products from your cart?",
-        "هل تريدين حذف جميع المنتجات من السلة؟"
-      )
-    );
-
-    if (!confirmed) return;
-
-    resetErrors();
-    clear.mutate();
+    setTarget({
+      kind: "all",
+    });
   }
 
-  // إضافة منتج مقترح
+  // إغلاق النافذة دون تنفيذ أي عملية حذف
+  function cancel() {
+    setTarget(null);
+  }
+
+  // تنفيذ الحذف بعد موافقة المستخدم
+  function confirmDelete() {
+
+    // منع تكرار العملية أثناء انتظار السيرفر
+    if (!target || busy) return;
+
+    // إغلاق نافذة التأكيد
+    cancel();
+
+    // إزالة رسائل الأخطاء السابقة
+    resetErrors();
+
+    // استخدام عملية تفريغ السلة الموجودة مسبقًا
+    if (all) {
+      clear.mutate();
+      return;
+    }
+
+    // التأكد من أن المنتج ما زال موجودًا في السلة
+    const exists = rows.some(
+      (row) => row.cartId === target.id
+    );
+
+    // استخدام رقم السطر داخل السلة لحذف المنتج
+    if (exists) {
+      remove.mutate(target.id);
+    }
+  }
+
+  // إضافة منتج من المنتجات المقترحة
   function handleAdd(product) {
     if (busy) return;
 
@@ -134,6 +173,128 @@ export function Cart() {
 
   return (
     <main className="maison-cart">
+
+      {/* نافذة تأكيد حذف المنتجات باستخدام Material UI */}
+
+      <Dialog
+        open={Boolean(target)}
+        onClose={cancel}
+        maxWidth="xs"
+        fullWidth
+        slotProps={{
+          paper: {
+            role: "alertdialog",
+            "aria-labelledby": "delete-title",
+            "aria-describedby": "delete-text",
+
+            // تحديد اتجاه النافذة حسب اللغة
+            dir: t("ltr", "rtl"),
+
+            // استخدام ألوان المتجر لدعم الوضع الليلي والنهاري
+            sx: {
+              background: "var(--bg)",
+              color: "var(--ink)",
+              borderRadius: 4,
+              p: 1,
+            },
+          },
+        }}
+      >
+
+        {/* تغيير عنوان النافذة حسب نوع الحذف */}
+
+        <DialogTitle
+          id="delete-title"
+          sx={{
+            fontWeight: 700,
+            fontFamily: "inherit",
+          }}
+        >
+          {all
+            ? t("Clear cart?", "تفريغ السلة؟")
+            : t("Remove item?", "حذف المنتج؟")}
+        </DialogTitle>
+
+        {/* توضيح العملية قبل تنفيذها */}
+
+        <DialogContent
+          id="delete-text"
+          sx={{
+            color: "var(--muted)",
+            lineHeight: 1.8,
+          }}
+        >
+          {all
+            ? t(
+                "All items will be removed from your cart.",
+                "سيتم حذف جميع المنتجات من سلة المشتريات."
+              )
+            : t(
+                "Remove this item from your cart? ",
+                "هل تريد حذف هذا المنتج من السلة؟ "
+              )}
+
+          {/* عرض اسم المنتج عند حذف منتج واحد */}
+
+          {!all && (
+            <strong>
+              <bdi>{target?.name}</bdi>
+            </strong>
+          )}
+        </DialogContent>
+
+        {/* أزرار التحكم في نافذة التأكيد */}
+
+        <DialogActions
+          disableSpacing
+          sx={{
+            gap: 1,
+            px: 3,
+            pb: 2,
+          }}
+        >
+
+          {/* زر الإلغاء لا يغير بيانات السلة */}
+
+          <Button
+            autoFocus
+            onClick={cancel}
+            variant="outlined"
+            sx={{
+              color: "var(--ink)",
+              borderColor: "var(--line)",
+              borderRadius: 2,
+              textTransform: "none",
+              fontFamily: "inherit",
+            }}
+          >
+            {t("Cancel", "إلغاء")}
+          </Button>
+
+          {/* زر التأكيد ينفذ عملية الحذف */}
+
+          <Button
+            variant="contained"
+            color="error"
+            disabled={busy}
+            onClick={confirmDelete}
+            sx={{
+              borderRadius: 2,
+              textTransform: "none",
+              fontFamily: "inherit",
+              fontWeight: 600,
+              boxShadow: "none",
+            }}
+          >
+            {all
+              ? t("Clear cart", "تفريغ السلة")
+              : t("Remove", "حذف")}
+          </Button>
+
+        </DialogActions>
+
+      </Dialog>
+
 
       {/* عنوان الصفحة */}
       <div className="cart-breadcrumb">
