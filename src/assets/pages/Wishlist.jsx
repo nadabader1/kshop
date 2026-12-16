@@ -1,3 +1,4 @@
+import { productPricing } from "../components/hooks/pricing.js";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -117,30 +118,14 @@ function WishlistCard({
     : product.name;
 
   // السعر الحالي
-  const price = Number(product.price);
-
-  const validPrice =
-    product.price != null &&
-    product.price !== "" &&
-    Number.isFinite(price) &&
-    price >= 0;
-
-  // السعر القديم
-  const oldPrice = Number(
-    product.oldPrice ?? product.originalPrice
-  );
-
-  // حساب نسبة الخصم
-  const hasDiscount =
-    validPrice &&
-    Number.isFinite(oldPrice) &&
-    oldPrice > price;
-
-  const discountPercent = hasDiscount
-    ? Math.round(
-        ((oldPrice - price) / oldPrice) * 100
-      )
-    : 0;
+  // توحيد أسعار المفضلة مع المتجر
+  const {
+    price,
+    validPrice,
+    oldPrice,
+    hasDiscount,
+    discount: discountPercent,
+  } = productPricing(product);
 
   // تقييم المنتج
   const rating = Math.min(

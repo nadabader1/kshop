@@ -1,8 +1,8 @@
+import { cartTotals } from "../hooks/pricing.js";
 import { Link } from "react-router-dom";
 
 import {
   money,
-  totalOf,
   useText,
 } from "../hooks/catalogApi.js";
 
@@ -13,14 +13,12 @@ export default function CartSummary({
 }) {
   const t = useText();
 
-  // حساب مجموع المنتجات حسب الكمية
-  const subtotal = rows.reduce(
-    (sum, item) => sum + item.price * item.count,
-    0
-  );
-
-  // استخدام نفس حساب الإجمالي الموجود بصفحة Checkout
-  const total = totalOf(data, rows);
+  // استخدام نفس المجاميع في السلة والدفع
+  const {
+    subTotal,
+    totalDiscount,
+    total,
+  } = cartTotals(data, rows);
 
   // استخدام الضريبة فقط عند توفرها من السيرفر
   const tax = data?.tax ?? null;
@@ -44,10 +42,20 @@ export default function CartSummary({
 
         <div className="summary-row">
           <span>
-            {t("Subtotal", "المجموع الفرعي")}
+            {t("Before discount", "المجموع قبل الخصم")}
           </span>
 
-          <strong>{money(subtotal)}</strong>
+          <strong>{money(subTotal)}</strong>
+        </div>
+
+        {/* المبلغ الذي وفره الزبون */}
+
+        <div className="summary-row">
+          <span>{t("You saved", "وفّرت")}</span>
+
+          <strong>
+            <bdi>{money(totalDiscount)}</bdi>
+          </strong>
         </div>
 
         <div className="summary-row">

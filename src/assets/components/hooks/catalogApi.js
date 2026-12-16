@@ -1,3 +1,4 @@
+import { productPricing } from "./pricing.js";
 import api from "../../../api/axiosInstance.js";
 import auth from "../../../api/authAxiosInstance.js";
 import { useQuery } from "@tanstack/react-query";
@@ -62,15 +63,73 @@ export function cartRows(data) {
   const rows = Array.isArray(data)
     ? data
     : (data?.items ?? data?.cartItems ?? []);
-  return rows.map((item) => ({
-    id: item.productId ?? item.product?.id ?? item.id,
-    cartId: item.cartItemId ?? item.id ?? item.productId ?? item.product?.id,
-    name: item.productName ?? item.product?.name ?? item.name,
-    image: item.image ?? item.productImage ?? item.product?.image,
-    price: Number(item.price ?? item.unitPrice ?? item.product?.price),
-    count: Number(item.count ?? item.quantity ?? 1),
-  }));
+  return rows.map((item) => {
+    const product = item.product ?? {};
+
+    // استخراج السعر الأصلي والنهائي ونسبة الخصم
+    const pricing = productPricing({
+      price:
+        item.price ??
+        item.unitPrice ??
+        item.productPrice ??
+        product.price,
+
+      finalPrice:
+        item.finalPrice ??
+        item.priceAfterDiscount ??
+        product.finalPrice,
+
+      originalPrice:
+        item.originalPrice ??
+        item.oldPrice ??
+        product.originalPrice,
+
+      discount:
+        item.discount ??
+        item.discountPercentage ??
+        product.discount,
+    });
+
+    return {
+      // رقم المنتج
+      id:
+        item.productId ??
+        product.id ??
+        item.id,
+
+      // رقم المنتج داخل السلة
+      cartId:
+        item.cartItemId ??
+        item.id ??
+        item.productId ??
+        product.id,
+
+      // الاسم المترجم القادم من السيرفر
+      name:
+        item.productName ||
+        item.name ||
+        product.name,
+
+      // الصورة القادمة من السلة
+      image:
+        item.image ||
+        item.productImage ||
+        item.imageUrl ||
+        product.image,
+
+      // الكمية
+      count: Number(
+        item.count ??
+        item.quantity ??
+        1
+      ),
+
+      // معلومات الأسعار والخصومات
+      ...pricing,
+    };
+  });
 }
+
 function stored(key) {
   try {
     return JSON.parse(localStorage.getItem(key)) || {};
@@ -113,13 +172,4 @@ export function picture(value) {
   } catch {
     return "";
   }
-}
-
-export function totalOf(data, rows) {
-  return Number(
-    data?.cartTotal ??
-      data?.totalPrice ??
-      data?.total ??
-      rows.reduce((sum, r) => sum + r.price * r.count, 0),
-  );
 }

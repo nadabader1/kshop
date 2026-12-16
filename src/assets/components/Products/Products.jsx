@@ -23,6 +23,7 @@ export default function Products() {
     change,
     category,
     search,
+    includeDescription,
     min,
     max,
     rate,
@@ -212,10 +213,29 @@ export default function Products() {
             type="search"
             autoFocus={params.get("focus") === "search"}
             aria-label={t("Search")}
-            placeholder={t("Search names or descriptions")}
+            placeholder={includeDescription
+              ? t("Search names or descriptions")
+              : t("Search by name", "ابحثي باسم المنتج")}
             value={search}
             onChange={(e) => change({ search: e.target.value }, true)}
           />
+          {/* البحث داخل وصف المنتج بشكل اختياري */}
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={includeDescription}
+              onChange={(event) =>
+                change({
+                  description: event.target.checked ? "1" : ""
+                })
+              }
+            />
+
+            {t(
+              "Include descriptions",
+              "البحث في الوصف أيضًا"
+            )}
+          </label>
           {chips.length > 0 && (
             <div className="filter-chips">
               {chips.map(([key, label]) => (

@@ -19,10 +19,11 @@ export default function useCart() {
     (item) =>
       !item.image &&
       !item.productImage &&
+      !item.imageUrl &&
       !item.product?.image
   );
 
-  // جلب صور المنتجات باستخدام React Query
+  // جلب صور إضافية عند غياب صورة المنتج من السلة فقط
   const productsQuery = useQuery({
     queryKey: ["catalog", "Products", language],
 
@@ -62,6 +63,7 @@ export default function useCart() {
       const image =
         item.image ||
         item.productImage ||
+        item.imageUrl ||
         item.product?.image ||
         product?.image ||
         "";

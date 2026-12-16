@@ -1,3 +1,4 @@
+import UnitPrice from "../../components/Products/UnitPrice.jsx";
 import { useState } from "react";
 
 import {
@@ -20,7 +21,6 @@ import { useProducts } from "../../components/hooks/UseProducts.jsx";
 
 import {
   cartRows,
-  money,
   picture,
   useText,
 } from "../../components/hooks/catalogApi.js";
@@ -416,12 +416,8 @@ export function Cart() {
                         <h3>{product.name}</h3>
 
                         <p>
-                          {product.price != null
-                            ? money(product.price)
-                            : t(
-                                "Price unavailable",
-                                "السعر غير متوفر"
-                              )}
+                          {/* عرض الأسعار والخصومات للمنتجات المقترحة */}
+                          <UnitPrice product={product} />
                         </p>
                       </Link>
 

@@ -1,3 +1,4 @@
+import { productPricing } from "../components/hooks/pricing.js";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -100,6 +101,8 @@ function ProductPage({ id }) {
       name: product.name,
       image: product.image,
       price: product.price,
+      finalPrice: product.finalPrice,
+      discount: product.discount,
     };
 
     const remainingProducts = recent.items.filter(
@@ -211,23 +214,14 @@ function ProductPage({ id }) {
   }
 
   // معلومات السعر
-  const price = Number(product.price);
-
-  const validPrice =
-    product.price != null &&
-    Number.isFinite(price) &&
-    price >= 0;
-
-  const oldPrice = Number(
-    product.oldPrice ?? product.originalPrice
-  );
-
-  const hasDiscount =
-    validPrice && oldPrice > price;
-
-  const discount = hasDiscount
-    ? Math.round(((oldPrice - price) / oldPrice) * 100)
-    : 0;
+  // السعر الأصلي والسعر النهائي ونسبة الخصم
+  const {
+    price,
+    validPrice,
+    oldPrice,
+    hasDiscount,
+    discount,
+  } = productPricing(product);
 
   // التحقق من المخزون
   const rawStock = product.quantity ?? product.stock;
@@ -270,6 +264,8 @@ function ProductPage({ id }) {
       name: product.name,
       image: product.image,
       price: product.price,
+      finalPrice: product.finalPrice,
+      discount: product.discount,
       rate: product.rate,
       categoryName: product.categoryName,
     });

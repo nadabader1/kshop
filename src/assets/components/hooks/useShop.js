@@ -22,7 +22,7 @@ async function enrich(rows, client, language, signal) {
       rows.slice(start, start + 5).map(async (item) => {
         const path = "Products/" + encodeURIComponent(item.id);
         const detail = await client.fetchQuery({
-          queryKey: ["product", path, language, null],
+          queryKey: ["product", String(item.id), language],
           queryFn: async ({ signal }) =>
             unwrap((await api.get(path, { signal })).data),
         });
@@ -58,13 +58,39 @@ export default function useShop() {
   const term = search.trim().toLocaleLowerCase(language);
   const min = params.get("minPrice") || "",
     max = params.get("maxPrice") || "";
-  const rate = Number(params.get("rate")) || 0;
+  // تحديد الحد الأدنى للتقييم
+  const rating = Number(
+    params.get("minRate") ||
+    params.get("rate")
+  );
+
+  const rate =
+    rating > 0 && rating <= 5
+      ? rating
+      : 0;
+
+  // البحث بالاسم يتم من خلال API
+  // البحث بالوصف متاح كخيار إضافي
+  const includeDescription =
+    params.get("description") === "1";
+
+  const localTerm =
+    includeDescription ? term : "";
   const stock = params.get("stock") === "1";
   const facets = ["size", "color", "material"].filter((key) => params.get(key));
   const invalid =
     [min, max].some((v) => !Number.isFinite(+v) || +v < 0) ||
     (max !== "" && +min > +max);
   const filters = new URLSearchParams();
+  // إرسال كلمة البحث إلى الباك إند
+  if (term && !includeDescription) {
+    filters.set("search", search.trim());
+  }
+
+  // إرسال الحد الأدنى للتقييم
+  if (rate) {
+    filters.set("minRate", String(rate));
+  }
   if (category) filters.set("categoryId", category);
   if (min !== "") filters.set("minPrice", min);
   if (max !== "") filters.set("maxPrice", max);
@@ -73,7 +99,9 @@ export default function useShop() {
     filters.set("ascending", String(ascending));
   }
   const path = filters.size ? "Products?" + filters : "Products";
-  const local = Boolean(term || stock || rate || facets.length);
+  const local = Boolean(
+    localTerm || stock || rate || facets.length
+  );
   const selected = facets.map((key) => [key, params.get(key)]);
   const query = useQuery({
     queryKey: [
@@ -81,7 +109,7 @@ export default function useShop() {
       "shop",
       language,
       path,
-      Boolean(term || stock),
+      Boolean(localTerm || stock),
       rate,
       selected,
       local ? null : page,
@@ -107,7 +135,14 @@ export default function useShop() {
           (!rate || Number(p.rate) >= rate) &&
           selected.every(([key, value]) => optionsFor(p, key).includes(value)),
       );
-      if (term || stock) rows = await enrich(rows, client, language, signal);
+      if (localTerm || stock) {
+        rows = await enrich(
+          rows,
+          client,
+          language,
+          signal
+        );
+      }
       return { rows, total: rows.length };
     },
     select: (data) => {
@@ -115,11 +150,11 @@ export default function useShop() {
       const rows = data.rows.filter(
         (p) =>
           (!stock || Number(p.quantity) > 0) &&
-          (!term ||
+          (!localTerm ||
             [p.name, p.description].some((v) =>
               String(v ?? "")
                 .toLocaleLowerCase(language)
-                .includes(term),
+                .includes(localTerm),
             )),
       );
       return { rows, total: rows.length };
@@ -144,8 +179,10 @@ export default function useShop() {
     next.delete("focus");
     next.delete("q");
     next.delete("sort");
+    next.delete("minRate");
     const state = {
       search,
+      rate: rate || "",
       sortBy,
       ascending: sortBy ? String(ascending) : "",
       categoryId: category,
@@ -169,6 +206,7 @@ export default function useShop() {
     change,
     category,
     search,
+    includeDescription,
     min,
     max,
     rate,

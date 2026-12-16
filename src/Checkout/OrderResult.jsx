@@ -1,3 +1,5 @@
+import UnitPrice from "../assets/components/Products/UnitPrice.jsx";
+import { productPricing, lineTotal } from "../assets/components/hooks/pricing.js";
 import { Link, useSearchParams } from "react-router-dom";
 
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -473,6 +475,7 @@ export function Receipt() {
     order.taxAmount;
 
   const discount =
+    order.totalDiscount ??
     order.discount ??
     order.discountAmount;
 
@@ -781,18 +784,13 @@ export function Receipt() {
                 item.quantity ??
                 1;
 
-              const price =
-                item.price ??
-                item.unitPrice;
+              // عرض أسعار المنتجات وقت إنشاء الطلب
+              const { price } = productPricing(item);
 
               const total =
                 item.totalPrice ??
                 item.total ??
-                (
-                  price != null
-                    ? Number(price) * Number(quantity)
-                    : null
-                );
+                lineTotal(price, Number(quantity));
 
               return (
                 <article
@@ -829,9 +827,7 @@ export function Receipt() {
 
                     {price != null && (
                       <small>
-                        <bdi>
-                          {formatAmount(price)}
-                        </bdi>
+                        <UnitPrice product={item} format={formatAmount} />
                       </small>
                     )}
                   </div>

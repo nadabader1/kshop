@@ -1,3 +1,4 @@
+import { productPricing } from "../hooks/pricing.js";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { IconButton, Rating } from "@mui/material";
@@ -55,17 +56,13 @@ export function ProductCardView({ p: product }) {
   const rate = Number(product.rate);
   const rated = rate > 0 && rate <= 5;
 
-  // finalPrice هو السعر النهائي الجاهز من الباك إند.
-  // استخدام ?? يحافظ حتى على سعر نهائي يساوي صفرًا.
-  const price = product.finalPrice ?? product.price;
-
-  const original = Number(
-    product.finalPrice != null
-      ? product.price
-      : product.oldPrice ?? product.originalPrice
-  );
-
-  const sale = price != null && price >= 0 && original > price;
+  // توحيد الأسعار في الرئيسية والمتجر
+  const {
+    price,
+    oldPrice: original,
+    hasDiscount: sale,
+    discount,
+  } = productPricing(product);
 
   const labels = {
     clothing: "Clothing",
@@ -95,11 +92,8 @@ export function ProductCardView({ p: product }) {
 
           {/* منتجات Home ترجع نسبة الخصم مباشرة في discount. */}
           {sale && (
-            <b className="sale-tag">
-              −
-              {product.discount ??
-                Math.round((100 * (original - price)) / original)}
-              %
+            <b className="sale-tag" dir="ltr">
+              −{discount}%
             </b>
           )}
         </div>

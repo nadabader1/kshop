@@ -1,3 +1,5 @@
+import UnitPrice from "../../components/Products/UnitPrice.jsx";
+import { lineTotal } from "../../components/hooks/pricing.js";
 import { Link } from "react-router-dom";
 
 import {
@@ -15,7 +17,11 @@ export default function CartItem({
   const t = useText();
 
   // حساب السعر الإجمالي للمنتج
-  const itemTotal = row.price * row.count;
+  // حساب مجموع القطع بالسعر النهائي
+  const itemTotal = lineTotal(
+    row.price,
+    row.count
+  );
 
   const productLink =
     `/products/${encodeURIComponent(row.id)}`;
@@ -58,7 +64,7 @@ export default function CartItem({
         )}
 
         <p>
-          {money(row.price)} / {t("unit", "القطعة")}
+          <UnitPrice product={row} /> / {t("unit", "القطعة")}
         </p>
       </div>
 

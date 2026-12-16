@@ -1,3 +1,5 @@
+import UnitPrice from "../assets/components/Products/UnitPrice.jsx";
+import { cartTotals, lineTotal } from "../assets/components/hooks/pricing.js";
 import { useState } from "react";
 
 import {
@@ -19,7 +21,6 @@ import {
   cartRows,
   money,
   picture,
-  totalOf,
   useResource,
   useText,
 } from "../assets/components/hooks/catalogApi.js";
@@ -35,7 +36,8 @@ import "./checkout.css";
 // ملخص الطلب
 // ========================================
 
-function Summary({ rows, total, fee }) {
+function Summary({ rows, totals, fee }) {
+  const { subTotal, totalDiscount, total } = totals;
   const t = useText();
 
   const count = rows.reduce(
@@ -77,29 +79,27 @@ function Summary({ rows, total, fee }) {
             </Link>
 
             <small>
-              {money(item.price)} × {item.count}
+              <UnitPrice product={item} /> × {item.count}
             </small>
           </div>
 
           <strong>
-            {money(item.price * item.count)}
+            {money(lineTotal(item.price, item.count))}
           </strong>
         </div>
       ))}
 
       <div className="heading">
         <span>
-          {t("Subtotal", "مجموع المنتجات")}
+          {t("Before discount", "المجموع قبل الخصم")}
         </span>
+        <bdi>{money(subTotal)}</bdi>
+      </div>
 
+      <div className="heading">
+        <span>{t("You saved", "وفّرت")}</span>
         <bdi>
-          {money(
-            rows.reduce(
-              (sum, item) =>
-                sum + item.price * item.count,
-              0
-            )
-          )}
+          {money(totalDiscount)}
         </bdi>
       </div>
 
@@ -304,7 +304,9 @@ export function Checkout({ payment = false }) {
 
   const rows = cartRows(cart.data);
 
-  const total = totalOf(cart.data, rows);
+  // مجاميع السلة من الباك إند والشحن تقدير منفصل
+  const totals = cartTotals(cart.data, rows);
+  const { total } = totals;
 
   const cash = method === "cash";
 
@@ -791,7 +793,7 @@ export function Checkout({ payment = false }) {
 
         <Summary
           rows={rows}
-          total={total}
+          totals={totals}
           fee={shipping[2]}
         />
       </div>
