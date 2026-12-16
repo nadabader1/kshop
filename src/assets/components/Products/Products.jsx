@@ -1,3 +1,12 @@
+/*
+  MAISON | Products.jsx
+
+  - صفحة عرض المنتجات الرئيسية.
+  - ربط البحث والفلاتر والترتيب بقائمة المنتجات.
+  - التحكم بطريقة العرض وعدد المنتجات في كل صفحة.
+  - عرض النتائج المناسبة لاختيارات المستخدم.
+*/
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Pagination, Switch, Rating } from "@mui/material";

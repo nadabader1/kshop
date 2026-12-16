@@ -1,3 +1,11 @@
+/*
+  MAISON | AdminOrders.jsx
+
+  - واجهة إدارة الطلبات.
+  - عرض الطلبات والتعامل مع حالاتها.
+  - توفير عمليات الإدارة حسب صلاحيات المستخدم.
+*/
+
 import auth from "../../../api/authAxiosInstance.js";
 import { Link } from "react-router-dom";
 import { useState } from "react";

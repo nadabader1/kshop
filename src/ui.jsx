@@ -1,3 +1,10 @@
+/*
+  MAISON | ui.jsx
+
+  - تجميع عناصر واجهة المستخدم المشتركة.
+  - إعادة استخدام البطاقات والحقول ورسائل الحالة.
+*/
+
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";

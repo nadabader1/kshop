@@ -1,3 +1,10 @@
+/*
+  MAISON | Editorial.jsx
+
+  - عرض المحتوى الخاص بالمجموعات.
+  - اختيار البيانات المناسبة حسب رابط الصفحة.
+*/
+
 import { Link, useParams } from "react-router-dom";
 import { useText } from "../components/hooks/catalogApi.js";
 

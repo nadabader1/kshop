@@ -1,3 +1,12 @@
+/*
+  MAISON | Cart.jsx
+
+  - الصفحة الرئيسية لسلة التسوق.
+  - عرض المنتجات والصور والأسعار والكميات.
+  - إدارة تعديل الكميات وحذف المنتجات.
+  - عرض ملخص الطلب والانتقال لإتمام الشراء.
+*/
+
 import UnitPrice from "../../components/Products/UnitPrice.jsx";
 import { useState } from "react";
 

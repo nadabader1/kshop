@@ -1,3 +1,12 @@
+/*
+  MAISON | CartItem.jsx
+
+  - عرض منتج واحد داخل سلة التسوق.
+  - إظهار الصورة والاسم والسعر والخصم.
+  - توفير أزرار زيادة الكمية وتقليلها والحذف.
+  - عرض مجموع سعر المنتج حسب الكمية.
+*/
+
 import UnitPrice from "../../components/Products/UnitPrice.jsx";
 import { lineTotal } from "../../components/hooks/pricing.js";
 import { Link } from "react-router-dom";

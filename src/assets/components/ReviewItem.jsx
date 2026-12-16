@@ -1,3 +1,10 @@
+/*
+  MAISON | ReviewItem.jsx
+
+  - عرض مراجعة واحدة خاصة بالمنتج.
+  - تنظيم بيانات التقييم ومحتوى المراجعة.
+*/
+
 import { Rating } from "@mui/material";
 
 import { useText } from "./hooks/catalogApi.js";

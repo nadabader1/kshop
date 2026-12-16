@@ -1,3 +1,11 @@
+/*
+  MAISON | authSchema.js
+
+  - تعريف قواعد التحقق من بيانات نماذج المصادقة.
+  - استخدام Yup للتحقق من الحقول المطلوبة.
+  - تحديد رسائل الأخطاء المناسبة.
+*/
+
 import * as yup from "yup";
 
 export function getAuthSchema(kind, t) {

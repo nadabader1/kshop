@@ -1,3 +1,9 @@
+/*
+  MAISON | Shop.jsx
+
+  - تنظيم عرض المنتجات وأدوات التحكم بالنتائج.
+*/
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router-dom";

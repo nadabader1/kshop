@@ -1,3 +1,10 @@
+/*
+  MAISON | ProfileOrders.jsx
+
+  - عرض سجل طلبات المستخدم.
+  - إظهار تفاصيل الطلبات وحالات الدفع المتوفرة.
+*/
+
 import { Link } from "react-router-dom";
 
 import {

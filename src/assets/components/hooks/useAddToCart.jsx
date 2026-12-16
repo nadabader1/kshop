@@ -1,3 +1,11 @@
+/*
+  MAISON | useAddToCart.jsx
+
+  - إضافة منتج إلى سلة المستخدم.
+  - إرسال معرف المنتج والكمية باستخدام POST.
+  - استخدام كمية افتراضية تساوي قطعة واحدة.
+*/
+
 import auth from "../../../api/authAxiosInstance.js";
 import useCartMutation from "./useCartMutation.js";
 

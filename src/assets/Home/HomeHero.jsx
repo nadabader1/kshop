@@ -1,3 +1,10 @@
+/*
+  MAISON | HomeHero.jsx
+
+  - عرض الإعلان الرئيسي في بداية الصفحة.
+  - عرض العنوان والوصف وأزرار الانتقال للتسوق.
+*/
+
 import { Link } from "react-router-dom";
 import { useText } from "../components/hooks/catalogApi.js";
 

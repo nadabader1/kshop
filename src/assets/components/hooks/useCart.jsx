@@ -1,3 +1,11 @@
+/*
+  MAISON | useCart.jsx
+
+  - هوك مخصص لجلب سلة المستخدم من السيرفر.
+  - قراءة بيانات المنتجات حسب اللغة الحالية.
+  - التحقق من توفر الصور ومعالجة البيانات الناقصة.
+*/
+
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useResource, readPages } from "./catalogApi.js";

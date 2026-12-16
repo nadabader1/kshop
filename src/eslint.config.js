@@ -1,3 +1,9 @@
+/*
+  MAISON | eslint.config.js
+
+  - إعداد قواعد فحص جودة الكود بواسطة ESLint.
+*/
+
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

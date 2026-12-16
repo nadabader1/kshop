@@ -1,3 +1,10 @@
+/*
+  MAISON | Categories.jsx
+
+  - عرض التصنيفات المتوفرة في المتجر.
+  - تنظيم التصنيفات ضمن مجموعة من البطاقات.
+*/
+
 import { Link } from "react-router-dom";
 import { useCategories } from "../hooks/useCategories.jsx";
 import { useText } from "../hooks/catalogApi.js";

@@ -1,3 +1,11 @@
+/*
+  MAISON | router.jsx
+
+  - إدارة التنقل بين صفحات المشروع باستخدام React Router.
+  - تحديد المسار الخاص بكل صفحة.
+  - تنظيم الصفحات المتداخلة والتخطيطات المشتركة.
+*/
+
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 // ==============================

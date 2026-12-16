@@ -1,3 +1,10 @@
+/*
+  MAISON | i18n.js
+
+  - تهيئة نظام الترجمة باستخدام i18next.
+  - ربط ملفات الترجمة بمكونات React.
+*/
+
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import ar from "./locales/ar.json";

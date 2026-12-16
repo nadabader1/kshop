@@ -1,3 +1,11 @@
+/*
+  MAISON | themeStore.js
+
+  - إدارة الوضع الليلي والنهاري باستخدام Zustand.
+  - حفظ اختيار المستخدم في localStorage.
+  - استعادة المظهر عند فتح الموقع مجددا.
+*/
+
 import { create } from "zustand";
 
 export const useThemeStore = create((set, get) => ({

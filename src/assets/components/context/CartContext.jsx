@@ -1,3 +1,10 @@
+/*
+  MAISON | CartContext.jsx
+
+  - مشاركة عدد القطع في السلة بين المكونات.
+  - توفير دالة لتحديث عدد العناصر.
+*/
+
 import { useState } from "react";
 
 import { CartContext } from "./CartState.js";

@@ -1,3 +1,12 @@
+/*
+  MAISON | catalogApi.js
+
+  - تجميع الوظائف المشتركة للتعامل مع بيانات المتجر.
+  - إرسال طلبات جلب البيانات باستخدام React Query وAxios.
+  - معالجة الاستجابات وتنسيق الأسعار والصور.
+  - تجهيز بيانات المنتجات والسلة للعرض.
+*/
+
 import { productPricing } from "./pricing.js";
 import api from "../../../api/axiosInstance.js";
 import auth from "../../../api/authAxiosInstance.js";

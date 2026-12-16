@@ -1,3 +1,12 @@
+/*
+  MAISON | CartSummary.jsx
+
+  - عرض ملخص الحسابات المالية للسلة.
+  - subTotal يمثل المبلغ قبل الخصم.
+  - totalDiscount يمثل قيمة التوفير.
+  - cartTotal يمثل إجمالي السلة بعد الخصم.
+*/
+
 import { cartTotals } from "../hooks/pricing.js";
 import { Link } from "react-router-dom";
 

@@ -1,3 +1,9 @@
+/*
+  MAISON | Shared.jsx
+
+  - تجميع المكونات المشتركة القابلة لإعادة الاستخدام.
+*/
+
 import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Alert, IconButton } from "@mui/material";

@@ -1,3 +1,12 @@
+/*
+  MAISON | ProductDetails.jsx
+
+  - عرض التفاصيل الخاصة بالمنتج المحدد.
+  - عرض الصور والوصف والأسعار والتقييمات.
+  - السماح للمستخدم بتحديد الكمية المطلوبة.
+  - توفير خيارات الإضافة للسلة والمفضلة.
+*/
+
 import { productPricing } from "../components/hooks/pricing.js";
 import { useEffect, useRef, useState } from "react";
 

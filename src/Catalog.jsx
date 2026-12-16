@@ -1,3 +1,9 @@
+/*
+  MAISON | Catalog.jsx
+
+  - تجميع واجهات تصفح الكتالوج والمنتجات.
+*/
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

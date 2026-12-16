@@ -1,3 +1,15 @@
+/*
+  MAISON | الملف الرئيسي للتطبيق
+
+  مسؤول عن تشغيل التطبيق وربط مكوناته الأساسية.
+
+  - إدارة التنقل بين الصفحات باستخدام React Router
+  - إدارة بيانات السيرفر باستخدام React Query
+  - التحكم باللغة العربية والإنجليزية
+  - تحديد اتجاه الصفحة RTL و LTR
+  - التحكم بالوضع الليلي والنهاري
+*/
+
 import { CacheProvider } from "@emotion/react";
 import createCache from "@emotion/cache";
 import { prefixer } from "stylis";

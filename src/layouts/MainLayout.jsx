@@ -1,3 +1,11 @@
+/*
+  MAISON | MainLayout.jsx
+
+  - التخطيط الرئيسي لصفحات المتجر.
+  - عرض العناصر المشتركة بين الصفحات.
+  - تخصيص مساحة لعرض محتوى الصفحة الحالية.
+*/
+
 import Navbar from "../assets/components/Navbar.jsx";
 import { Link, Outlet } from "react-router-dom";
 import { Alert } from "@mui/material";

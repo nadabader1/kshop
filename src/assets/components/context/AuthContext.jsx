@@ -1,3 +1,11 @@
+/*
+  MAISON | AuthContext.jsx
+
+  - مشاركة بيانات المصادقة بين المكونات.
+  - مزامنة التوكن مع التخزين المحلي.
+  - تحديث الحالة عند تسجيل الدخول والخروج.
+*/
+
 import { useState } from "react";
 
 import { AuthContext } from "./AuthState.js";

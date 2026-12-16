@@ -1,3 +1,10 @@
+/*
+  MAISON | AuthLayout.jsx
+
+  - التخطيط المشترك لصفحات المصادقة.
+  - توحيد تصميم صفحات تسجيل الدخول واستعادة الحساب.
+*/
+
 import { Link } from "react-router-dom";
 import VerifiedOutlined from "@mui/icons-material/VerifiedOutlined";
 import { useText } from "../assets/components/hooks/catalogApi.js";

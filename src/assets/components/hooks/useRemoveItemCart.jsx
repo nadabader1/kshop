@@ -1,3 +1,10 @@
+/*
+  MAISON | useRemoveItemCart.jsx
+
+  - إزالة منتج محدد من السلة.
+  - تحديد المنتج المطلوب حذفه بواسطة معرفه.
+*/
+
 import auth from "../../../api/authAxiosInstance.js";
 import useCartMutation from "./useCartMutation.js";
 

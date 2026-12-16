@@ -1,3 +1,12 @@
+/*
+  MAISON | authAxiosInstance.js
+
+  - إدارة الطلبات التي تحتاج إلى تسجيل الدخول.
+  - إرفاق التوكن داخل Authorization Header.
+  - معالجة انتهاء صلاحية التوكن وخطأ 401.
+  - التحقق من الجلسة قبل إعادة إرسال الطلب.
+*/
+
 import axios from "axios";
 import api, { baseURL, withLanguage } from "./axiosInstance.js";
 import { useAuthStore } from "../store/useAuthStore.jsx";

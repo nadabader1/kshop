@@ -1,3 +1,11 @@
+/*
+  MAISON | Home.jsx
+
+  - الصفحة الرئيسية للمتجر.
+  - عرض محتوى الصفحة الرئيسية وأقسام التسوق.
+  - توفير روابط الانتقال إلى المنتجات والتصنيفات.
+*/
+
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useList } from "./hooks";

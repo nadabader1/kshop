@@ -1,3 +1,9 @@
+/*
+  MAISON | Account.jsx
+
+  - عرض واجهة حساب العميل ومعلومات الطلبات.
+*/
+
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

@@ -1,3 +1,9 @@
+/*
+  MAISON | hooks.js
+
+  - تجميع الهوكات المشتركة الخاصة بالبيانات والسلة.
+*/
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, authApi, unwrap } from "../api/client";
 import { useShopStore } from "./store";

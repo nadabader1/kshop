@@ -1,3 +1,10 @@
+/*
+  MAISON | EmptyCart.jsx
+
+  - عرض الحالة الخاصة بالسلة الفارغة.
+  - توجيه المستخدم للعودة إلى التسوق.
+*/
+
 import { Link } from "react-router-dom";
 import { useText } from "../../components/hooks/catalogApi.js";
 

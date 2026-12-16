@@ -1,3 +1,9 @@
+/*
+  MAISON | translate.js
+
+  - توفير وظائف مساعدة للبحث عن الترجمات.
+*/
+
 import en from "../locales/en.json";
 import ar from "../locales/ar.json";
 

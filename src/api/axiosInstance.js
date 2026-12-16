@@ -1,3 +1,11 @@
+/*
+  MAISON | axiosInstance.js
+
+  - إنشاء نسخة مشتركة من Axios.
+  - تحديد عنوان السيرفر الأساسي.
+  - إرسال لغة المستخدم مع طلبات API.
+*/
+
 import axios from "axios";
 import { useLanguageStore } from "../store/languageStore.js";
 

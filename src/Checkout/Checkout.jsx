@@ -1,3 +1,12 @@
+/*
+  MAISON | Checkout.jsx
+
+  - إدارة خطوات إتمام عملية الشراء.
+  - عرض بيانات الطلب والمنتجات والمبالغ.
+  - التعامل مع اختيار طريقة الدفع.
+  - تجهيز البيانات اللازمة لإرسال الطلب.
+*/
+
 import UnitPrice from "../assets/components/Products/UnitPrice.jsx";
 import { cartTotals, lineTotal } from "../assets/components/hooks/pricing.js";
 import { useState } from "react";

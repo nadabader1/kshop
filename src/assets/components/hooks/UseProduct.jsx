@@ -1,3 +1,12 @@
+/*
+  MAISON | UseProduct.jsx
+
+  - هوك مخصص لجلب تفاصيل منتج واحد.
+  - استخدام معرف المنتج واللغة ضمن مفتاح الاستعلام.
+  - الاحتفاظ بالبيانات كبيانات حديثة لمدة خمس دقائق.
+  - منع إرسال الطلب عند غياب معرف المنتج.
+*/
+
 import { useLanguageStore } from "../../../store/languageStore.js";
 import { useQuery } from "@tanstack/react-query";
 import axiosInstance from "../../../api/axiosInstance.js";

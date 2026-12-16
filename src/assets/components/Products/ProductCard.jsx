@@ -1,3 +1,12 @@
+/*
+  MAISON | ProductCard.jsx
+
+  - بطاقة قابلة لإعادة الاستخدام لعرض المنتج.
+  - عرض صورة المنتج واسمه وسعره وتقييمه.
+  - إظهار بيانات الخصم عند توفرها.
+  - توفير إمكانية الانتقال إلى تفاصيل المنتج.
+*/
+
 import { productPricing } from "../hooks/pricing.js";
 import { useState } from "react";
 import { Link } from "react-router-dom";

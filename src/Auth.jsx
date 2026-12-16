@@ -1,3 +1,9 @@
+/*
+  MAISON | Auth.jsx
+
+  - التعامل مع واجهات المصادقة حسب نوع العملية.
+*/
+
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

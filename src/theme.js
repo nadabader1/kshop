@@ -1,3 +1,10 @@
+/*
+  MAISON | theme.js
+
+  - إعداد المظهر العام لمكونات Material UI.
+  - توحيد خصائص التصميم.
+*/
+
 import { createTheme } from "@mui/material/styles";
 
 const theme = createTheme({

@@ -1,3 +1,11 @@
+/*
+  MAISON | useCartMutation.js
+
+  - توحيد عمليات تعديل السلة باستخدام React Query.
+  - تحديث بيانات السلة بعد نجاح أي عملية تعديل.
+  - الحفاظ على توافق عدد القطع والمجموع.
+*/
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 // التحديث من السيرفر يزامن شارة السلة والمجموع بعد كل عملية.

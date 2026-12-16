@@ -1,3 +1,10 @@
+/*
+  MAISON | client.js
+
+  - تجهيز الاتصال بالسيرفر.
+  - توفير أدوات مشتركة لقراءة الاستجابة وبيانات المصادقة.
+*/
+
 import axios from "axios";
 import { useShopStore } from "../maison/store";
 

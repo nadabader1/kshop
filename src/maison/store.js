@@ -1,3 +1,9 @@
+/*
+  MAISON | store.js
+
+  - إدارة الحالة المشتركة والمنتجات المفضلة.
+*/
+
 import { create } from "zustand";
 
 function read(storage, key, fallback) {

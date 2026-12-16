@@ -1,3 +1,11 @@
+/*
+  MAISON | ProtectedRouter.jsx
+
+  - حماية الصفحات التي تحتاج إلى تسجيل الدخول.
+  - التحقق من وجود رمز المصادقة Token.
+  - تحويل الزائر إلى صفحة الدخول مع حفظ وجهته السابقة.
+*/
+
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore.jsx";
 

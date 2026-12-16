@@ -1,3 +1,10 @@
+/*
+  MAISON | Product.jsx
+
+  - يحتوي هذا الملف على مكون Auth في النسخة الحالية.
+  - التعامل مع نموذج المصادقة حسب العملية المطلوبة.
+*/
+
 import { useState } from "react";
 import { TextField } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";

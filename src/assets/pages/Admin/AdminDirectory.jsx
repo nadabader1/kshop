@@ -1,3 +1,11 @@
+/*
+  MAISON | AdminDirectory.jsx
+
+  - تنظيم أقسام الإدارة.
+  - اختيار مسار API حسب القسم المطلوب.
+  - التعامل مع بيانات المستخدمين والمنتجات والتصنيفات.
+*/
+
 import auth from "../../../api/authAxiosInstance.js";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

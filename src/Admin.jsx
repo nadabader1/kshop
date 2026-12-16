@@ -1,3 +1,9 @@
+/*
+  MAISON | Admin.jsx
+
+  - تجميع أدوات الإدارة الخاصة بالمتجر.
+*/
+
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";

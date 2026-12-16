@@ -1,3 +1,11 @@
+/*
+  MAISON | Navbar.jsx
+
+  - شريط التنقل الرئيسي للموقع.
+  - توفير روابط الوصول إلى صفحات المتجر.
+  - عرض أدوات الحساب والسلة والمفضلة وتفضيلات الواجهة.
+*/
+
 import useCart from "./hooks/useCart.jsx";
 import Search from "@mui/icons-material/SearchOutlined";
 import Heart from "@mui/icons-material/FavoriteBorder";

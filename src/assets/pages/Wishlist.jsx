@@ -1,3 +1,12 @@
+/*
+  MAISON | Wishlist.jsx
+
+  - صفحة المنتجات المفضلة.
+  - عرض المنتجات المحفوظة وصورها وأسعارها.
+  - إتاحة إزالة العناصر من المفضلة.
+  - عرض حالة خاصة عند عدم وجود منتجات محفوظة.
+*/
+
 import { productPricing } from "../components/hooks/pricing.js";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";

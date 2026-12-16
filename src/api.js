@@ -1,3 +1,11 @@
+/*
+  MAISON | api.js
+
+  - تجميع وظائف التعامل مع API.
+  - قراءة بيانات المنتجات والسلة.
+  - توفير وظائف مساعدة لتنسيق الأسعار والصور.
+*/
+
 import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";

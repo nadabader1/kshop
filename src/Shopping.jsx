@@ -1,3 +1,9 @@
+/*
+  MAISON | Shopping.jsx
+
+  - تجميع واجهات التسوق والسلة والمفضلة والدفع.
+*/
+
 import { useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";

@@ -1,3 +1,11 @@
+/*
+  MAISON | OrderResult.jsx
+
+  - عرض نتيجة عملية الشراء.
+  - عرض تفاصيل الطلب وحالته والبيانات المتوفرة.
+  - تنسيق المبالغ والتواريخ ومعلومات الطلب.
+*/
+
 import UnitPrice from "../assets/components/Products/UnitPrice.jsx";
 import { productPricing, lineTotal } from "../assets/components/hooks/pricing.js";
 import { Link, useSearchParams } from "react-router-dom";

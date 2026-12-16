@@ -1,3 +1,10 @@
+/*
+  MAISON | CategoryItem.jsx
+
+  - مكون مسؤول عن عرض تصنيف واحد.
+  - عرض بيانات التصنيف وتوفير رابط الانتقال إليه.
+*/
+
 import { Link } from "react-router-dom";
 import { useList, useText } from "../hooks/catalogApi.js";
 
