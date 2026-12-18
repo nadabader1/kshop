@@ -11,7 +11,7 @@
 import { useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import api from "../../../api/axiosInstance.js";
+import api from "../../../api/authAxiosInstance.js";
 import { useLanguageStore } from "../../../store/languageStore.js";
 import { readPages, unwrap } from "./catalogApi.js";
 
@@ -108,6 +108,16 @@ export default function useShop() {
     filters.set("sortBy", sortBy);
     filters.set("ascending", String(ascending));
   }
+  // إرسال البراند والقسم الفرعي مع باقي الفلاتر
+  for (const key of ["brandId", "subCategoryId"]) {
+
+    const value = params.get(key);
+
+    if (positive(value)) {
+      filters.set(key, value);
+    }
+  }
+
   const path = filters.size ? "Products?" + filters : "Products";
   const local = Boolean(
     localTerm || stock || rate || facets.length
@@ -186,6 +196,12 @@ export default function useShop() {
   }, [query.isSuccess, page, pages, params, setParams]);
   function change(values, replace = false) {
     const next = new URLSearchParams(params);
+    // إزالة الفلاتر التابعة للتصنيف السابق عند تغييره
+    if ("categoryId" in values) {
+      next.delete("brandId");
+      next.delete("subCategoryId");
+    }
+
     next.delete("focus");
     next.delete("q");
     next.delete("sort");

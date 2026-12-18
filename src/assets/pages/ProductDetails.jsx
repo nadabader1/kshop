@@ -263,7 +263,9 @@ function ProductPage({ id }) {
     reviews.length;
 
   // التحقق من حالة المفضلة
-  const isFavorite = wishlist.items.some(
+  const isFavorite = wishlist.loading
+    ? !!product.isInWishlist
+    : wishlist.items.some(
     (item) => String(item.id) === String(product.id)
   );
 
@@ -475,6 +477,39 @@ function ProductPage({ id }) {
           </small>
 
           <h1>{product.name}</h1>
+
+          {/* عرض العلامة التجارية والانتقال إلى منتجاتها */}
+          {product.brandName && (
+            <p>
+              {t("Brand", "العلامة التجارية")}
+              {" · "}
+
+              <Link
+                to={"/shop?brandId=" + product.brandId}
+              >
+                {product.brandName}
+              </Link>
+            </p>
+          )}
+
+          {/* عرض القسم الفرعي الخاص بالمنتج */}
+          {product.subCategoryName && (
+            <p>
+              {t("Subcategory", "القسم الفرعي")}
+              {" · "}
+
+              <Link
+                to={
+                  "/shop?categoryId=" +
+                  product.categoryId +
+                  "&subCategoryId=" +
+                  product.subCategoryId
+                }
+              >
+                {product.subCategoryName}
+              </Link>
+            </p>
+          )}
 
           {/* متوسط التقييم */}
           <a href="#reviews" className="pd-rating">

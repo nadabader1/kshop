@@ -8,7 +8,7 @@
 */
 
 import { productPricing } from "./pricing.js";
-import api from "../../../api/axiosInstance.js";
+import { useQueryClient } from "@tanstack/react-query";
 import auth from "../../../api/authAxiosInstance.js";
 import { useQuery } from "@tanstack/react-query";
 import { create } from "zustand";
@@ -35,7 +35,7 @@ export function useResource(key, path, privateData = false, enabled = true) {
     queryKey: [key, path, language, privateData ? token : null],
     enabled: enabled && (!privateData || Boolean(token)),
     queryFn: async ({ signal }) =>
-      unwrap((await (privateData ? auth : api).get(path, { signal })).data),
+      unwrap((await (auth).get(path, { signal })).data),
   });
 }
 export async function readPages(path, signal) {
@@ -44,7 +44,7 @@ export async function readPages(path, signal) {
   let page = 1;
   while (true) {
     const result = unwrap(
-      (await api.get(path, { params: { page, limit: 50 }, signal })).data,
+      (await auth.get(path, { params: { page, limit: 50 }, signal })).data,
     );
     const records = Array.isArray(result) ? result : result?.data;
     if (!Array.isArray(records)) throw new Error("Invalid catalog response");
@@ -157,6 +157,134 @@ export const useShelf = create((set, get) => ({
     set({ shelves });
   },
 }));
+
+// منع تكرار عمليات المفضلة أثناء تنفيذ الطلب
+const active = new Set();
+
+// تحديد صاحب الحساب الحالي
+const account = () =>
+  sessionStorage.getItem("maison.owner") ||
+  localStorage.getItem("maison.owner") ||
+  "member";
+
+// التحقق من نجاح استجابة السيرفر
+function result(data) {
+  if (
+    data?.success === false ||
+    data?.isSuccess === false
+  ) {
+    throw Error("Wishlist request failed");
+  }
+
+  return unwrap(data);
+}
+
+// جلب المفضلة الخاصة بالمستخدم المسجل
+async function loadList(signal) {
+  const data = result(
+    (await auth.get("Wishlist", { signal })).data
+  );
+
+  // دعم أكثر من شكل لاستجابة السيرفر
+  const rows = Array.isArray(data)
+    ? data
+    : data?.wishlist ??
+      data?.items ??
+      data?.products ??
+      data?.data ??
+      data?.wishlistItems;
+
+  if (!Array.isArray(rows)) {
+    throw Error("Unexpected wishlist format");
+  }
+
+  return rows.map((item) => {
+    const product = item.product ?? item;
+
+    const id =
+      item.productId ??
+      product.id ??
+      item.id;
+
+    if (
+      !Number.isSafeInteger(+id) ||
+      +id <= 0
+    ) {
+      throw Error("Invalid product ID");
+    }
+
+    return {
+      ...product,
+      id,
+      name: product.name ?? item.productName,
+      image: product.image ?? item.productImage,
+    };
+  });
+}
+
+// مزامنة المفضلة المحلية مع حساب المستخدم
+export async function syncList(owner) {
+  const store = useShelf.getState();
+
+  const local =
+    store.shelves[owner]?.wishlist ?? [];
+
+  if (!local.length) return;
+
+  if (active.has(owner)) return;
+
+  active.add(owner);
+
+  try {
+    const existing = await loadList();
+
+    for (const item of local) {
+
+      // التأكد من عدم تبديل الحساب أثناء المزامنة
+      if (
+        account() !== owner ||
+        !useAuthStore.getState().token
+      ) {
+        return;
+      }
+
+      if (
+        !Number.isSafeInteger(+item.id) ||
+        +item.id <= 0
+      ) {
+        continue;
+      }
+
+      // إضافة المنتج إذا لم يكن موجوداً مسبقاً
+      if (
+        !existing.some(
+          (product) => +product.id === +item.id
+        )
+      ) {
+        try {
+          result(
+            (await auth.post("Wishlist/" + item.id)).data
+          );
+        } catch {
+          // الاحتفاظ بالمنتج محلياً عند فشل المزامنة
+          continue;
+        }
+      }
+
+      // حذف النسخة المحلية بعد نجاح المزامنة فقط
+      store.change(
+        owner,
+        "wishlist",
+        (
+          useShelf.getState().shelves[owner]?.wishlist ?? []
+        ).filter((product) => +product.id !== +item.id)
+      );
+    }
+  } finally {
+    active.delete(owner);
+  }
+}
+
 export function useCollection(key) {
   const signed = useAuthStore((s) => Boolean(s.token));
   const owner = signed
@@ -171,7 +299,185 @@ export function useCollection(key) {
     const exists = items.some((x) => String(x.id) === String(p.id));
     save(exists ? items.filter((x) => String(x.id) !== String(p.id)) : [...items, p]);
   };
-  return { items, save, toggle };
+  
+  const client = useQueryClient();
+
+  const lang = useLanguageStore(
+    (state) => state.language
+  );
+
+  // المفضلة تستخدم السيرفر للمستخدم المسجل
+  // وتبقى محلية للزائر
+  const remote = signed && key === "wishlist";
+
+  const queryKey = [
+    "wishlist",
+    owner,
+    lang
+  ];
+
+  const list = useQuery({
+    queryKey,
+    enabled: remote,
+
+    queryFn: ({ signal }) =>
+      loadList(signal),
+
+    retry: false,
+  });
+
+  // الحفاظ على العناوين وآخر المشاهدات والمفضلة المحلية
+  if (!remote) {
+    return {
+      items,
+      save,
+      toggle
+    };
+  }
+
+  // تنفيذ عمليات القلب والحذف والتفريغ
+  async function send(action, product) {
+
+    if (
+      account() !== owner ||
+      !useAuthStore.getState().token
+    ) {
+      return false;
+    }
+
+    if (active.has(owner)) {
+      window.alert(
+        lang === "ar"
+          ? "انتظري اكتمال المزامنة"
+          : "Sync in progress"
+      );
+
+      return false;
+    }
+
+    active.add(owner);
+
+    try {
+      const id = product?.id;
+
+      if (
+        action !== "clear" &&
+        (
+          !Number.isSafeInteger(+id) ||
+          +id <= 0
+        )
+      ) {
+        throw Error("Invalid product ID");
+      }
+
+      // Toggle لإضافة المنتج أو إزالته
+      // DELETE لحذف منتج أو تفريغ المفضلة
+      const response =
+        action === "toggle"
+          ? await auth.post(
+              "Wishlist/toggle/" + id
+            )
+          : await auth.delete(
+              "Wishlist/" +
+              (action === "clear" ? "clear" : id)
+            );
+
+      const data = result(response.data);
+
+      if (
+        account() !== owner ||
+        !useAuthStore.getState().token
+      ) {
+        return false;
+      }
+
+      // قراءة حالة القلب من استجابة السيرفر
+      const isInWishlist =
+        data?.isInWishlist ??
+        response.data?.isInWishlist;
+
+      if (
+        action !== "toggle" ||
+        typeof isInWishlist === "boolean"
+      ) {
+        client.setQueryData(
+          queryKey,
+          (old = []) => {
+
+            if (action === "clear") {
+              return [];
+            }
+
+            const rest = old.filter(
+              (item) => +item.id !== +id
+            );
+
+            return isInWishlist
+              ? [product, ...rest]
+              : rest;
+          }
+        );
+      }
+
+      // مزامنة العناصر المحلية المتبقية
+      const pending =
+        useShelf.getState()
+          .shelves[owner]?.wishlist ?? [];
+
+      if (pending.length) {
+        change(
+          owner,
+          key,
+          action === "clear"
+            ? []
+            : pending.filter(
+                (item) => +item.id !== +id
+              )
+        );
+      }
+
+      return true;
+
+    } catch {
+
+      window.alert(
+        lang === "ar"
+          ? "تعذر تحديث المفضلة، راجعي القائمة"
+          : "Could not update wishlist. Check the list."
+      );
+
+      return false;
+
+    } finally {
+
+      active.delete(owner);
+
+      // تحديث جميع مكونات المفضلة المرتبطة بالحساب
+      void client.invalidateQueries({
+        queryKey: ["wishlist", owner],
+      });
+    }
+  }
+
+  return {
+    items: list.data ?? [],
+    loading: list.isPending,
+    error: list.isError,
+
+    retry: () => list.refetch(),
+
+    pending: items.length,
+
+    toggle: (product) =>
+      send("toggle", product),
+
+    remove: (product) =>
+      send("remove", product),
+
+    clear: () =>
+      send("clear"),
+  };
+
 }
 export function picture(value) {
   if (!value) return "";

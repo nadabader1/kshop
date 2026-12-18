@@ -11,7 +11,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Pagination, Switch, Rating } from "@mui/material";
 import { ViewList, GridView, ViewColumn, Tune } from "@mui/icons-material";
-import { useText } from "../hooks/catalogApi.js";
+import { useText, useResource } from "../hooks/catalogApi.js";
 import { useCategories } from "../hooks/useCategories.jsx";
 import { useProducts } from "../hooks/UseProducts.jsx";
 import useShop, { optionsFor } from "../hooks/useShop.js";
@@ -57,7 +57,53 @@ export default function Products() {
   ];
   const categoryName =
     categories.data?.find((c) => String(c.id) === category)?.name ?? category;
+  // جلب البراندات حسب التصنيف المختار
+  const suffix = category
+    ? "?categoryId=" + encodeURIComponent(category)
+    : "";
+
+  const brands = useResource(
+    "brands",
+    "Brands" + suffix
+  );
+
+  // جلب الأقسام الفرعية عند اختيار تصنيف
+  const subs = useResource(
+    "subs",
+    "SubCategories" + suffix,
+    false,
+    !!category
+  );
+
+  const extra = [
+    [
+      "brandId",
+      t("Brand", "العلامة التجارية"),
+      brands,
+    ],
+
+    ...(category
+      ? [[
+          "subCategoryId",
+          t("Subcategory", "القسم الفرعي"),
+          subs,
+        ]]
+      : []),
+  ];
+
   const chips = [
+
+    ...extra.map(([key, label, query]) => [
+      key,
+
+      params.get(key) &&
+        (
+          query.data?.find(
+            (item) =>
+              String(item.id) === params.get(key)
+          )?.name || label
+        ),
+    ]),
     ["search", search],
     ["categoryId", categoryName],
     ["minPrice", min && t("Minimum price") + " " + min],
@@ -136,6 +182,60 @@ export default function Products() {
               </label>
             ))}
           </details>
+          {/* فلاتر البراند والقسم الفرعي */}
+          {extra.map(([key, label, query]) => (
+            <label
+              key={key}
+              style={{
+                display: "grid",
+                gap: 6,
+                marginBlock: 14,
+              }}
+            >
+              {label}
+
+              <select
+                style={{
+                  width: "100%",
+                  minWidth: 0,
+                }}
+
+                value={params.get(key) || ""}
+
+                onChange={(event) =>
+                  change({
+                    [key]: event.target.value,
+                  })
+                }
+              >
+
+                <option value="">
+                  {t("All", "الكل")}
+                </option>
+
+                {(query.data ?? []).map((item) => (
+                  <option
+                    value={item.id}
+                    key={item.id}
+                  >
+                    {item.name} ({item.productsCount})
+                  </option>
+                ))}
+
+              </select>
+
+              {query.isError && (
+                <span role="alert">
+                  {t(
+                    "Could not load options",
+                    "تعذر تحميل الخيارات"
+                  )}
+                </span>
+              )}
+
+            </label>
+          ))}
+
           <details open>
             <summary>{t("Price range", "نطاق السعر")}</summary>
             <input

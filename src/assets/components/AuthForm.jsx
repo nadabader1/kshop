@@ -34,7 +34,7 @@ import { useAuthStore } from "../../store/useAuthStore.jsx";
 
 import {
   useText,
-  useShelf,
+  useShelf, syncList,
 } from "./hooks/catalogApi.js";
 
 // ==========================================
@@ -452,6 +452,17 @@ export default function AuthForm({ kind }) {
 
         try {
           mergeGuestWishlist(owner);
+
+          // نقل مفضلة الزائر إلى حسابه على السيرفر
+          void syncList(owner)
+            .catch(() =>
+              console.warn("Wishlist sync pending")
+            )
+            .finally(() =>
+              queryClient.invalidateQueries({
+                queryKey: ["wishlist", owner],
+              })
+            );
         } catch {
           console.warn(
             "Wishlist synchronization was not completed."

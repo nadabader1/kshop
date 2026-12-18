@@ -130,6 +130,15 @@ export default function Home() {
   // baseURL في Axios ينتهي بـ /api/، لهذا نمرّر Home فقط.
   // useResource يضع اللغة في مفتاح React Query.
   // عند تغيير اللغة يرسل Axios قيمة Accept-Language المناسبة.
+  // جلب العلامات التجارية من السيرفر
+  const brands = useResource(
+    "brands",
+    "Brands"
+  );
+
+  // التحكم بعرض أول ثماني علامات أو جميع العلامات
+  const [allBrands, showBrands] = useState(false);
+
   const query = useResource("home", "Home");
 
   const [subscribed, setSubscribed] = useState(() =>
@@ -182,6 +191,81 @@ export default function Home() {
                 </small>
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* قسم العلامات التجارية */}
+      <section className="section">
+
+        <div className="wrap">
+
+          <div className="heading">
+
+            <h2>
+              {t(
+                "Shop by brand",
+                "تسوّقي حسب العلامة التجارية"
+              )}
+            </h2>
+
+            {(brands.data?.length ?? 0) > 8 && (
+              <button
+                onClick={() =>
+                  showBrands(!allBrands)
+                }
+
+                aria-expanded={allBrands}
+              >
+                {allBrands
+                  ? t("Show less", "عرض أقل")
+                  : t("View all", "عرض الكل")}
+              </button>
+            )}
+
+          </div>
+
+          <Status query={brands} />
+
+          <div className="grid-four">
+
+            {(brands.data ?? [])
+              .slice(
+                0,
+                allBrands ? undefined : 8
+              )
+              .map((brand) => (
+
+                <Link
+                  key={brand.id}
+                  to={"/shop?brandId=" + brand.id}
+                  className="category"
+                >
+
+                  {brand.image && (
+                    <img
+                      loading="lazy"
+                      style={{
+                        objectFit: "contain",
+                        height: 104,
+                        background: "white",
+                      }}
+                      src={brand.image}
+                      alt=""
+                    />
+                  )}
+
+                  <span>{brand.name}</span>
+
+                  <small>
+                    {t("Products", "المنتجات")}
+                    {" · "}
+                    {brand.productsCount}
+                  </small>
+
+                </Link>
+              ))}
+
           </div>
         </div>
       </section>

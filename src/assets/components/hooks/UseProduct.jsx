@@ -9,7 +9,7 @@
 
 import { useLanguageStore } from "../../../store/languageStore.js";
 import { useQuery } from "@tanstack/react-query";
-import axiosInstance from "../../../api/axiosInstance.js";
+import axiosInstance from "../../../api/authAxiosInstance.js";
 
 export default function useProduct(id) {
   // حفظ تفاصيل المنتج حسب اللغة الحالية

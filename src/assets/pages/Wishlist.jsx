@@ -25,7 +25,7 @@ import { useAuthStore } from "../../store/useAuthStore.jsx";
 
 import {
   useCollection,
-  useShelf,
+
   useText,
   money,
   picture,
@@ -390,7 +390,7 @@ export default function Wishlist() {
   // حذف منتج واحد من المفضلة
   // ==========================================
 
-  function removeProduct(product) {
+  async function removeProduct(product) {
     if (movingRef.current) return;
 
     const updatedWishlist = wishlist.items.filter(
@@ -399,7 +399,11 @@ export default function Wishlist() {
     );
 
     // تحديث Local Storage
-    wishlist.save(updatedWishlist);
+    if (wishlist.remove) {
+      if (!await wishlist.remove(product)) return;
+    } else {
+      wishlist.save(updatedWishlist);
+    }
 
     setMessageType("success");
 
@@ -415,7 +419,7 @@ export default function Wishlist() {
   // حذف جميع المنتجات من المفضلة
   // ==========================================
 
-  function clearWishlist() {
+  async function clearWishlist() {
     if (movingRef.current) return;
 
     const confirmed = window.confirm(
@@ -428,7 +432,11 @@ export default function Wishlist() {
     if (!confirmed) return;
 
     // حفظ مصفوفة فارغة في Local Storage
-    wishlist.save([]);
+    if (wishlist.clear) {
+      if (!await wishlist.clear()) return;
+    } else {
+      wishlist.save([]);
+    }
 
     setMessageType("success");
 
@@ -503,20 +511,13 @@ export default function Wishlist() {
           }
 
           // جلب أحدث نسخة من المفضلة
-          const store = useShelf.getState();
-
-          const currentItems =
-            store.shelves[owner]?.wishlist ?? [];
-
-          // إزالة المنتج بعد نجاح إضافته إلى السلة
-          store.change(
-            owner,
-            "wishlist",
-            currentItems.filter(
-              (item) =>
-                String(item.id) !== String(product.id)
-            )
-          );
+          if (
+            getOwner() !== owner ||
+            !await wishlist.remove(product)
+          ) {
+            uncertain = true;
+            break;
+          }
 
           addedCount++;
 
@@ -596,6 +597,15 @@ export default function Wishlist() {
 
   return (
     <main className="wishlist-page">
+
+      {wishlist.pending > 0 && (
+        <p role="status">
+          {t(
+            "Some items are still on this device. Sign in again to retry.",
+            "بعض المنتجات محفوظة محلياً. سجلي الدخول مجدداً لإعادة المحاولة."
+          )}
+        </p>
+      )}
 
       {/* مسار التنقل */}
 
@@ -743,7 +753,18 @@ export default function Wishlist() {
 
         </section>
       ) : (
-        <EmptyWishlist />
+        wishlist.loading ? (
+          <p>{t("Loading…", "جار التحميل")}</p>
+        ) : wishlist.error ? (
+          <button onClick={wishlist.retry}>
+            {t(
+              "Retry wishlist",
+              "إعادة تحميل المفضلة"
+            )}
+          </button>
+        ) : (
+          <EmptyWishlist />
+        )
       )}
 
     </main>

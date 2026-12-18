@@ -58,7 +58,9 @@ export function ProductCardView({ p: product }) {
     ? product.image
     : picture(product.image);
 
-  const saved = shelf.items.some(
+  const saved = shelf.loading
+    ? !!product.isInWishlist
+    : shelf.items.some(
     (item) => String(item.id) === String(product.id)
   );
 
@@ -82,7 +84,7 @@ export function ProductCardView({ p: product }) {
 
   const category = editorial
     ? t(labels[product.group] ?? "Collections")
-    : product.categoryName;
+    : product.brandName || product.categoryName;
 
   return (
     <article className="product-card">
