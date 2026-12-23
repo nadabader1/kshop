@@ -1,3 +1,4 @@
+import {toast} from "react-toastify";
 /*
   MAISON | AdminDirectory.jsx
 
@@ -24,13 +25,13 @@ export default function AdminDirectory({ section }) {
   const client = useQueryClient();
   const path = paths[section] + (id ? "/" + encodeURIComponent(id) : "");
   const query = useResource("admin-directory", path, true);
-  const action = useMutation({
+  const action = useMutation({onError:()=>toast.error(t("Action failed","تعذر تنفيذ العملية")),
     mutationFn: ({ kind, role, translations }) => {
       if (kind === "category") return auth.post(paths.categories, { translations });
       if (kind === "role") return auth.post("admin/Manages/change-role", { UserId: id, Role: role });
       return auth.patch("admin/Manages/" + kind + "/" + encodeURIComponent(id));
     },
-    onSuccess: () => Promise.all([
+    onSuccess:()=>{toast.success(t("Changes saved","تم الحفظ"))},onSettled: () => Promise.all([
       client.invalidateQueries({ queryKey: ["admin-directory"] }),
       client.invalidateQueries({ queryKey: ["catalog"] }),
     ]),

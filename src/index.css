@@ -1206,3 +1206,49 @@ h2,
     box-shadow: 0 10px 24px #49267016;
   }
 }
+
+.stripNav{
+ display:flex;
+ gap:12px;
+ justify-content:end;
+}
+
+.stripNav button{
+ background:var(--tint);
+ color:var(--active);
+ padding:8px 16px;
+ border-radius:20px;
+}
+
+.shopStrip{
+ display:grid;
+ grid-auto-flow:column;
+ gap:16px;
+ grid-auto-columns:calc(25% - 12px);
+ overflow-x:auto;
+ scroll-snap-type:x mandatory;
+ padding-block:6px 14px;
+ scrollbar-color:var(--active) var(--tint);
+}
+
+.shopStrip>*{
+ scroll-snap-align:start;
+ min-width:0;
+}
+
+@media(max-width:960px){
+ .shopStrip{
+ grid-auto-columns:calc(50% - 8px);
+ }
+}
+
+@media(max-width:560px){
+ .shopStrip{
+ grid-auto-columns:78%;
+ }
+}
+
+.Toastify__toast{
+ font-family:inherit;
+}
+

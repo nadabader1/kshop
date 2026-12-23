@@ -1,3 +1,4 @@
+import {toast} from "react-toastify";
 /*
   MAISON | AuthForm.jsx
 
@@ -232,7 +233,7 @@ export default function AuthForm({ kind }) {
   const reset = kind === "reset";
 
   // إدارة رسائل الأخطاء
-  const [error, setError] = useState("");
+  const [error, saveError] = useState(""); function setError(m){saveError(m);if(m)toast.error(m);else toast.dismiss()}
 
   // إظهار وإخفاء كلمة المرور
   const [visible, setVisible] = useState(false);
@@ -470,7 +471,7 @@ export default function AuthForm({ kind }) {
         }
 
         // الانتقال إلى الحساب الشخصي
-        navigate(destination, {
+        toast.success(t("Signed in successfully","تم تسجيل الدخول بنجاح"));navigate(destination, {
           replace: true,
         });
 
@@ -509,7 +510,7 @@ export default function AuthForm({ kind }) {
           }
         );
 
-        navigate("/login", {
+        toast.success(t("Account created","تم إنشاء الحساب"));navigate("/login", {
           replace: true,
 
           state: {
@@ -549,7 +550,7 @@ export default function AuthForm({ kind }) {
           }
         );
 
-        navigate("/login", {
+        toast.success(t("Password reset","تم تغيير كلمة المرور"));navigate("/login", {
           replace: true,
 
           state: {
@@ -573,7 +574,7 @@ export default function AuthForm({ kind }) {
         }
       );
 
-      navigate("/reset-password", {
+      toast.success(t("Code sent","تم إرسال الرمز"));navigate("/reset-password", {
         state: {
           email,
           codeSent: true,

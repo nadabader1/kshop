@@ -1,3 +1,4 @@
+import {toast} from "react-toastify";
 /*
   MAISON | ProductDetails.jsx
 
@@ -124,7 +125,7 @@ function ProductPage({ id }) {
   }, [product, recent]);
 
   // إرسال مراجعة المنتج باستخدام المسار الموجود بمشروعك
-  const reviewMutation = useMutation({
+  const reviewMutation = useMutation({onError:()=>toast.error(t("Action failed","تعذر تنفيذ العملية")),
     mutationFn: async ({ rating, text }) => {
       const response = await auth.post(
         `Products/${encodeURIComponent(id)}/reviews`,
@@ -138,7 +139,7 @@ function ProductPage({ id }) {
     },
 
     // تحديث بيانات المنتج والتقييمات بعد نجاح العملية
-    onSuccess: async () => {
+    onSuccess: async () => {toast.success(t("Review submitted","تم إرسال التقييم"));
       setStars(0);
       setComment("");
 

@@ -1,3 +1,4 @@
+import {ToastContainer} from "react-toastify";
 /*
   MAISON | الملف الرئيسي للتطبيق
 
@@ -58,7 +59,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <CacheProvider value={direction === "rtl" ? rtlCache : ltrCache}>
         <ThemeProvider theme={theme}>
-          <RouterProvider router={router} />
+          <RouterProvider router={router} /><ToastContainer theme={mode} rtl={direction==="rtl"} autoClose={2800} limit={3}/>
         </ThemeProvider>
       </CacheProvider>
     </QueryClientProvider>

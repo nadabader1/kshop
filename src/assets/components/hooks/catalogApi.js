@@ -1,3 +1,4 @@
+import {toast} from "react-toastify";
 /*
   MAISON | catalogApi.js
 
@@ -297,7 +298,7 @@ export function useCollection(key) {
   const save = (list) => change(owner, key, list);
   const toggle = (p) => {
     const exists = items.some((x) => String(x.id) === String(p.id));
-    save(exists ? items.filter((x) => String(x.id) !== String(p.id)) : [...items, p]);
+    if(key==="wishlist")toast.success(lang==="ar"?"تم تحديث المفضلة":"Wishlist updated");save(exists ? items.filter((x) => String(x.id) !== String(p.id)) : [...items, p]);
   };
   
   const client = useQueryClient();
@@ -346,7 +347,7 @@ export function useCollection(key) {
     }
 
     if (active.has(owner)) {
-      window.alert(
+      toast.info(
         lang === "ar"
           ? "انتظري اكتمال المزامنة"
           : "Sync in progress"
@@ -436,11 +437,7 @@ export function useCollection(key) {
         );
       }
 
-      return true;
-
-    } catch {
-
-      window.alert(
+      if(action==="toggle")toast.success(lang==="ar"?"تم تحديث المفضلة":"Wishlist updated");return true;} catch {toast.error(
         lang === "ar"
           ? "تعذر تحديث المفضلة، راجعي القائمة"
           : "Could not update wishlist. Check the list."

@@ -1,3 +1,4 @@
+import {toast} from "react-toastify";
 /*
   MAISON | AdminOrders.jsx
 
@@ -18,10 +19,10 @@ export default function AdminOrders() {
   const [status, setStatus] = useState("Approved");
   const client = useQueryClient();
   const orders = useResource("admin-orders", "admin/orders?status=" + encodeURIComponent(status), true);
-  const update = useMutation({
+  const update = useMutation({onError:()=>toast.error(t("Action failed","تعذر تنفيذ العملية")),
     mutationFn: ({ id, next }) =>
       auth.patch("admin/orders/" + encodeURIComponent(id) + "/status", { status: next }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-orders"] }),
+    onSuccess:()=>{toast.success(t("Order updated","تم تحديث الطلب"))},onSettled: () => client.invalidateQueries({ queryKey: ["admin-orders"] }),
   });
   const rows = orders.data?.data ?? orders.data?.orders ?? orders.data;
   return (

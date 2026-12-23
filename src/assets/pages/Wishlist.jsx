@@ -1,3 +1,5 @@
+import {toast} from "react-toastify";
+import Skeleton from "@mui/material/Skeleton";
 /*
   MAISON | Wishlist.jsx
 
@@ -353,7 +355,7 @@ export default function Wishlist() {
 
   const [moving, setMoving] = useState(false);
 
-  const [message, setMessage] = useState("");
+  const [message, saveMessage] = useState(""); function setMessage(m){saveMessage(m);if(m)toast.info(m)}
 
   const [messageType, setMessageType] =
     useState("success");
@@ -498,7 +500,7 @@ export default function Wishlist() {
           // إرسال المنتج إلى السلة في الباك إند
           const response = await addToCart.mutateAsync({
             id: product.id,
-            count: 1,
+            count: 1,silent:true,
           });
 
           // التأكد من عدم وجود رسالة فشل داخل الرد
@@ -754,7 +756,7 @@ export default function Wishlist() {
         </section>
       ) : (
         wishlist.loading ? (
-          <p>{t("Loading…", "جار التحميل")}</p>
+          <div role="status" aria-label={t("Loading…")}><Skeleton variant="rounded" height={140}/><Skeleton width="75%" height={34}/><Skeleton width="45%"/></div>
         ) : wishlist.error ? (
           <button onClick={wishlist.retry}>
             {t(

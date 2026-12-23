@@ -95,7 +95,7 @@ function BannerSlider({ banners }) {
 
 // أقسام المنتجات تحمل نفس الحقول من السيرفر.
 // نعيد استخدام نفس العرض للعروض والجديد والأكثر مبيعًا وأقسام الأصناف.
-function ProductSection({ title, products, to }) {
+function ProductSection({ title, products, to = "/shop" }) {
   const t = useText();
 
   // مثلًا، الأعلى تقييمًا ممكن يكون فارغًا قبل وصول تقييمات.
@@ -114,11 +114,11 @@ function ProductSection({ title, products, to }) {
           )}
         </div>
 
-        <div className="grid-four">
+        <Strip>
           {products.map((product) => (
             <ProductCardView key={product.id} p={product} />
           ))}
-        </div>
+        </Strip>
       </div>
     </section>
   );
@@ -165,10 +165,10 @@ export default function Home() {
       <section id="collections" className="section">
         <div className="wrap">
           <div className="heading">
-            <h2>{t("Shop by category", "تسوّق حسب الصنف")}</h2>
+            <h2>{t("Shop by category", "تسوّق حسب الصنف")}</h2><Link to="/shop">{t("View all","عرض الكل")}</Link>
           </div>
 
-          <div className="grid-four">
+          <Strip>
             {(home.categories ?? []).map((category) => (
               <Link
                 key={category.id}
@@ -191,7 +191,7 @@ export default function Home() {
                 </small>
               </Link>
             ))}
-          </div>
+          </Strip>
         </div>
       </section>
 
@@ -412,4 +412,36 @@ export default function Home() {
       </section>
     </>
   );
+}
+function Strip({children}){
+ const t=useText()
+
+ function move(e,n){
+ const row=e.currentTarget.parentElement.previousElementSibling
+
+ row.scrollBy({
+ left:n*(document.documentElement.dir==="rtl"?-1:1)*
+ (row.firstElementChild.offsetWidth+16),
+ behavior:"smooth"
+ })
+ }
+
+ return <>
+ <div className="shopStrip" tabIndex={0}>
+ {children}
+ </div>
+
+ {children.length>1&&
+ <div className="stripNav">
+
+ <button onClick={e=>move(e,-1)}>
+ {t("Previous","السابق")}
+ </button>
+
+ <button onClick={e=>move(e,1)}>
+ {t("Next","التالي")}
+ </button>
+
+ </div>}
+ </>
 }

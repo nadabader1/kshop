@@ -1,3 +1,4 @@
+import {toast} from "react-toastify";
 /*
   MAISON | Profile.jsx
 
@@ -126,11 +127,11 @@ export default function Account() {
   ];
 
   // تحديث بيانات المستخدم
-  const update = useMutation({
+  const update = useMutation({onError:()=>toast.error(t("Action failed","تعذر تنفيذ العملية")),
     mutationFn: ({ path, body }) =>
       auth.patch(path, body),
 
-    onSuccess: () =>
+    onSuccess:()=>{toast.success(t("Account updated","تم تحديث الحساب"))},onSettled: () =>
       queryClient.invalidateQueries({
         queryKey: ["profile"],
       }),

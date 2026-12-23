@@ -1,3 +1,4 @@
+import {toast} from "react-toastify";
 /*
   MAISON | useCheckout.jsx
 
@@ -100,7 +101,7 @@ export default function useCheckout() {
         data?.success === false ||
         data?.isSuccess === false ||
         data?.response === false
-      ) {
+      ) {toast.error(document.documentElement.lang==="ar"?"تعذّر تأكيد الطلب":"Checkout failed");
         return;
       }
 
@@ -114,7 +115,7 @@ export default function useCheckout() {
       }
     },
 
-    onError: (error) => {
+    onError: (error) => {toast.error(document.documentElement.lang==="ar"?"تحققي من حالة الطلب":"Check order status");
       const status = error.response?.status;
 
       if (

@@ -1,3 +1,4 @@
+import Skeleton from "@mui/material/Skeleton";
 /*
   MAISON | MainLayout.jsx
 
@@ -104,7 +105,7 @@ export function Notice({ error }) {
 }
 export function Status({ query }) {
   const t = useText();
-  if (query.isPending) return <p role="status">{t("Loading…")}</p>;
+  if (query.isPending) return <div role="status" aria-label={t("Loading…")}><Skeleton variant="rounded" height={140}/><Skeleton width="75%" height={34}/><Skeleton width="45%"/></div>;
   if (query.isError)
     return (
       <div>
